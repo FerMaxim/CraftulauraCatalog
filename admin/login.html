@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Craftulaura · Вход в редактор</title>
+<link rel="icon" href="/static/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/login.css"></head>
+<body><form method="post">{% csrf_token %}<b><svg viewBox="0 0 64 48" width="42" aria-hidden="true" class="brand-icon"><path fill="#ed4388" d="M32 44Q27 33 18 37Q18 25 6 27Q10 16 1 4Q15 4 24 15L26 6L32 12L38 6L40 15Q49 4 63 4Q54 16 58 27Q46 25 46 37Q37 33 32 44"/><path fill="white" d="M32 32C29 29 22 25 25 20Q28 16 32 20Q36 16 39 20C42 25 35 29 32 32"/></svg>Craftulaura</b><h1>Вход в редактор</h1>
+<label>Пароль администратора<input type="password" maxlength="256" required autocomplete="current-password" autofocus></label>
+<p role="alert"></p><button>Войти</button><a href="/">Вернуться в каталог</a></form>
+<script type="module" src="/static/login.js"></script>
+</body>
+</html>

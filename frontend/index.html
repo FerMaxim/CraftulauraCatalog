@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fcfafd">
+<meta name="description" content="Работы Craftulaura для Monster High, Ever After High, Barbie, BJD и других кукол. 3D-печать крыльев, обуви, аксессуаров и миниатюр на заказ.">
+<title>Craftulaura — каталог работ для кукол</title>
+<link rel="icon" href="/static/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/gallery.css">
+</head>
+<body>
+<header>
+ <div class="wrap top">
+  <a class="brand" href="#home" aria-label="Craftulaura, главная">
+   <svg viewBox="0 0 64 48" width="48" aria-hidden="true">
+    <path fill="#ef4388" d="M32 44Q27 33 18 37Q18 25 6 27Q10 16 1 4Q15 4 24 15L26 6L32 12L38 6L40 15Q49 4 63 4Q54 16 58 27Q46 25 46 37Q37 33 32 44"/>
+    <path fill="white" d="M32 32C29 29 22 25 25 20Q28 16 32 20Q36 16 39 20C42 25 35 29 32 32"/>
+   </svg>Craftulaura
+  </a>
+  <nav aria-label="Меню">
+   <button id="all" class="active"><i data-icon="grid"></i>Каталог</button>
+   <a class="rulesLink" href="https://t.me/mx_doll/671" target="_blank" rel="noopener noreferrer"><i data-icon="book"></i>Условия заказа<i data-icon="external"></i></a>
+  </nav>
+  <div class="topActions"><a class="primary" data-contact rel="noreferrer"><i data-icon="plane"></i><span>Написать в </span>Telegram</a>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+ <section id="hero">
+  <div class="intro">
+   <h1>Аксессуары для кукол</h1>
+   <p>Печатаю на 3D-принтере крылья, обувь и миниатюры. <br>Создаю модели по вашим эскизам и фотографиям.</p>
+   <a class="channel" target="_blank" rel="noopener noreferrer" href="https://t.me/mx_doll"><i data-icon="plane"></i>Канал мастерской<i data-icon="external"></i></a>
+  </div>
+  <div class="album" aria-hidden="true"><div class="snap left"></div><div class="snap middle"></div><div class="snap right"></div>
+  <svg class="loop" viewBox="0 0 175 96" fill="none" stroke="#dc68ab" stroke-width="2.4" stroke-linecap="round">
+    <path stroke-dasharray="5 7" d="M2 32C35 89 105 93 98 62C91 37 61 85 155 79"/>
+    <path stroke="#eb539a" stroke-width="4" stroke-linejoin="round" d="M78 52C74 46 46 46 45 30C44 18 61 15 68 27C65 2 88 1 87 18C87 29 78 40 78 52Z"/>
+  </svg>
+  <svg class="spark" viewBox="0 0 56 60" fill="currentColor"><path d="M19 11Q21 32 38 34Q21 37 19 57Q16 37 0 34Q16 32 19 11M42 0Q43 13 55 15Q43 17 42 30Q40 17 29 15Q40 13 42 0"/></svg>
+  </div>
+ </section>
+ <section id="gallery" aria-labelledby="heading">
+  <div class="toolbar">
+   <div class="title"><h2 id="heading">Каталог работ</h2><span id="amount" aria-live="polite"></span></div>
+   <label class="search"><i data-icon="search"></i><input id="query" type="search" placeholder="Название или тег" aria-label="Поиск по названию или тегам"></label>
+   <button id="tagsOpen" class="secondary" data-action="tags" aria-haspopup="dialog"><i data-icon="tag"></i>Теги<span id="tagCount" hidden></span></button>
+   <label class="select"><select id="format" aria-label="Формат куклы"></select><i data-icon="down"></i></label>
+  </div>
+  <div class="categories" aria-label="Категории"></div>
+  <div id="selected" class="tagSet" aria-label="Выбранные теги" hidden></div>
+  <div id="grid"></div>
+ </section>
+ <section class="custom"><div><h2>Есть идея для своего образа?</h2><p>Покажите эскиз или фото и укажите формат куклы. Обсудим детали в Telegram.</p></div><a data-contact rel="noreferrer" class="primary">Обсудить идею<i data-icon="plane"></i></a></section>
+</main>
+<footer class="wrap"><b>Craftulaura</b><a href="https://t.me/mx_doll" target="_blank" rel="noopener noreferrer">Канал мастерской</a><a href="https://t.me/mx_doll/671" target="_blank" rel="noopener noreferrer">Условия заказа</a></footer>
+<dialog aria-labelledby="dialogTitle"></dialog>
+{{ catalog|json_script:"catalog-data" }}
+<script type="module" src="/static/gallery.js"></script>
+</body>
+</html>

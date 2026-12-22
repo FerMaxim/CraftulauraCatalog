@@ -1,0 +1,44 @@
+services:
+  app:
+    build: .
+    environment:
+      CATALOG_DOMAIN: ${CATALOG_DOMAIN:?Set CATALOG_DOMAIN in .env}
+    volumes:
+      - catalog-data:/data
+    restart: unless-stopped
+    networks: [private]
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,http.client as h; c=h.HTTPConnection('127.0.0.1',8000,timeout=4); c.request('GET','/healthz',headers={'Host':os.environ['CATALOG_DOMAIN'],'X-Forwarded-Proto':'https'}); assert c.getresponse().status==204"]
+      interval: 30s
+      timeout: 6s
+      retries: 3
+      start_period: 30s
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    networks: [private, public]
+    environment:
+      CATALOG_DOMAIN: ${CATALOG_DOMAIN:?Set CATALOG_DOMAIN in .env}
+    depends_on:
+      app:
+        condition: service_healthy
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+networks:
+  private:
+    internal: true
+  public: {}
+volumes:
+  catalog-data: {}
+  caddy-data: {}
+  caddy-config: {}

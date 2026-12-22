@@ -1,0 +1,13 @@
+**
+!manage.py
+!requirements.txt
+!backend/
+!backend/**
+!admin/
+!admin/**
+!frontend/
+!frontend/**
+!seed/
+!seed/**
+**/__pycache__/
+**/*.pyc

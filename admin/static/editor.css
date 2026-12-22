@@ -1,0 +1,515 @@
+.wrap {
+  max-width: 1000px
+}
+
+.top {
+  height: 74px;
+  flex-wrap: nowrap
+}
+
+.top strong {
+  color: var(--pink);
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -1px
+}
+
+.bat {
+  display: flex;
+  align-items: center;
+  gap: 8px
+}
+
+.bat span {
+  border-left: 1px solid var(--line);
+  padding-left: 12px
+}
+
+.admin {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 25px;
+  flex-wrap: wrap
+}
+
+.note,
+#storage {
+  color: var(--soft);
+  font-size: 13px;
+  line-height: 1.55
+}
+
+#storage {
+  margin: 12px 0
+}
+
+#storage.bad,
+.error,
+.remove {
+  color: #bd2e51
+}
+
+#rows {
+  margin: 16px 0;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--line)
+}
+
+.entry {
+  width: 100%;
+  text-align: left;
+  background: white;
+  padding: 10px 16px;
+  gap: 14px;
+  border-bottom: 1px solid var(--line);
+  justify-content: flex-start
+}
+
+.entry:hover {
+  background: #ffeff7
+}
+
+.entry:last-child {
+  border: 0
+}
+
+.entry>span {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+  min-width: 0
+}
+
+.entry img {
+  width: 65px;
+  height: 62px;
+  border-radius: 10px;
+  object-fit: cover
+}
+
+.entry b {
+  color: var(--pink);
+  margin-left: auto;
+  font-size: 13px
+}
+
+input:not([type=checkbox]),
+textarea,
+select {
+  width: 100%;
+  border: 1px solid #ddd6e4;
+  border-radius: 10px;
+  background: white;
+  padding: 10px
+}
+
+#find {
+  max-width: 360px
+}
+
+.download {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 15px 0 42px
+}
+
+form {
+  display: grid;
+  gap: 14px
+}
+
+form label,
+fieldset {
+  display: grid;
+  gap: 6px;
+  min-width: 0
+}
+
+form .sheet {
+  display: grid;
+  gap: 14px;
+  padding-top: 18px
+}
+
+form .sheet h2 {
+  margin-bottom: 0
+}
+
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0
+}
+
+legend {
+  margin-bottom: 7px
+}
+
+.formats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px
+}
+
+.formats label {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 12px;
+  padding: 5px 8px;
+  cursor: pointer
+}
+
+.formats label:has(:checked) {
+  background: var(--pale);
+  color: #bf2266;
+  border-color: #ffc5df
+}
+
+input[type=checkbox] {
+  accent-color: var(--pink);
+  margin: 0
+}
+
+.uploader {
+  cursor: pointer;
+  border: 2px dashed #e1b4cf;
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+  background: #fff7fb;
+  color: #af2765
+}
+
+#images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px
+}
+
+.frame {
+  position: relative
+}
+
+.frame img {
+  width: 106px;
+  height: 100px;
+  border-radius: 9px;
+  object-fit: cover
+}
+
+.frame button {
+  margin-top: 5px;
+  width: 100%;
+  height: 28px;
+  font-size: 12px;
+  background: #f4f1f8;
+  border-radius: 6px
+}
+
+.frame button.removePhoto {
+  position: absolute;
+  background: white;
+  top: 2px;
+  right: 5px;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  font-size: 17px
+}
+
+.frame:first-child button:first-of-type {
+  background: var(--pale);
+  color: var(--pink)
+}
+
+.confirm {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap
+}
+
+.confirm .primary {
+  margin-left: auto
+}
+
+.error {
+  width: 100%
+}
+
+.error:empty {
+  display: none
+}
+
+button:disabled {
+  opacity: .55;
+  cursor: wait
+}
+
+#size {
+  font-size: 13px;
+  color: var(--soft)
+}
+
+#contact {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  margin-top: 24px;
+  padding: 17px 20px;
+  display: grid;
+  grid-template-columns: 1fr minmax(230px, 36%) auto;
+  gap: 12px;
+  align-items: center
+}
+
+#contact label {
+  display: grid;
+  gap: 3px
+}
+
+#contact .note {
+  font-weight: 550
+}
+
+#contactStatus {
+  grid-column: 1/-1;
+  color: #207452;
+  font-size: 13px;
+  overflow-wrap: anywhere
+}
+
+#contactStatus:empty {
+  display: none
+}
+
+#contactStatus.invalid {
+  color: #bc1958
+}
+
+#handle[aria-invalid=true] {
+  border-color: #bc1958
+}
+
+#contact .secondary {
+  color: var(--pink);
+  border-color: #f6cbde
+}
+
+@media(max-width:780px) {
+  #contact {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 14px;
+    margin-top: 16px
+  }
+
+  #contact label {
+    grid-column: 1/-1
+  }
+
+  #contact .secondary {
+    padding: 0 12px
+  }
+
+  #contact input,
+  #find,
+  .sheet input:not([type=checkbox]),
+  .sheet select,
+  .sheet textarea {
+    font-size: 16px
+  }
+
+  .top {
+    padding-top: 0
+  }
+
+  .formats label {
+    min-height: 40px
+  }
+
+  .frame button {
+    height: 36px
+  }
+
+  .frame button.removePhoto {
+    height: 34px;
+    width: 34px
+  }
+
+  .entry span {
+    max-width: calc(100% - 93px)
+  }
+
+  .confirm {
+    padding-bottom: max(14px, env(safe-area-inset-bottom))
+  }
+}
+
+@media(max-width:600px) {
+  .top strong {
+    font-size: 18px
+  }
+
+  .bat span {
+    display: none
+  }
+
+  .top {
+    height: 60px
+  }
+
+  .top .primary {
+    min-height: 44px
+  }
+
+  .primary,
+  .secondary {
+    padding: 0 12px;
+    min-height: 40px;
+    font-size: 13px
+  }
+
+  .top .primary {
+    font-size: 12px
+  }
+
+  .admin h2 {
+    font-size: 22px
+  }
+
+  .admin {
+    margin-top: 18px
+  }
+
+  .entry {
+    padding: 9px;
+    gap: 10px
+  }
+
+  .entry b {
+    font-size: 0
+  }
+
+  .entry b:after {
+    content: '›';
+    font-size: 24px
+  }
+
+  .entry img {
+    width: 56px;
+    height: 56px
+  }
+
+  .entry small {
+    font-size: 11px
+  }
+
+  form .sheet {
+    padding: 15px
+  }
+
+  .frame img {
+    width: 88px;
+    height: 88px
+  }
+
+  .confirm {
+    gap: 8px
+  }
+
+  .confirm button {
+    font-size: 12px;
+    padding: 0 8px;
+    min-height: 44px
+  }
+
+  #find {
+    flex: 1;
+    min-width: 0;
+    width: 0
+  }
+
+  .admin #preview {
+    min-height: 44px
+  }
+
+  #contact .secondary {
+    min-height: 44px
+  }
+
+  input:not([type=checkbox]),
+  textarea,
+  select {
+    font-size: 16px
+  }
+}
+
+.tag-controls {
+  display: flex;
+  gap: 8px
+}
+.catalog-lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 20px;
+  margin-top: 16px;
+}
+
+#catalogSettings {
+  padding: 18px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+#catalogSettings summary {
+  cursor: pointer;
+  font-weight: 750;
+}
+
+.catalog-lists .tagSet {
+  margin-block: 10px;
+}
+
+.catalog-lists .tagSet span {
+  padding: 6px;
+  color: var(--soft);
+}
+
+.catalog-lists form button {
+  justify-self: start;
+}
+
+#cropDialog {
+  width: min(94vw, 520px);
+}
+
+#cropPreview {
+  margin-inline: auto;
+  width: min(100%, 44vh, 360px);
+  height: auto;
+  touch-action: none;
+  cursor: grab;
+  border-radius: 12px;
+}
+
+#cropPreview:active {
+  cursor: grabbing;
+}
+
+.crop-controls label {
+  grid-template-columns: minmax(105px, 1fr) 2fr;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+#cropDialog input[type="range"] {
+  padding: 0;
+  accent-color: var(--pink);
+}
