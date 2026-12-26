@@ -10,18 +10,21 @@
 <body>
 <header><div class="top wrap"><div class="bat"><strong>Craftulaura</strong><span>Редактор</span></div><button id="logout" class="primary">Выйти</button></div></header>
 <main class="wrap">
- <form id="contact">
-  <label for="handle">Telegram для заказов<span class="note">Укажите личный @ник или ссылку t.me на свой профиль.</span></label>
-  <input id="handle" type="text" autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="@username" aria-describedby="contactStatus" maxlength="64">
-  <button class="secondary" type="submit">Сохранить</button>
-  <span id="contactStatus" role="status"></span>
- </form>
- <div class="admin"><h2>Работы <span id="amount"></span></h2><button class="primary" id="add">＋ Добавить работу</button></div>
+ <div class="tabs" aria-label="Разделы редактора" role="group">
+  <button aria-controls="products" aria-pressed="true">Работы</button>
+  <button aria-controls="catalogSettings" aria-pressed="false">Категории и форматы</button>
+  <button aria-controls="banner" aria-pressed="false">Баннер</button>
+  <button aria-controls="contacts" aria-pressed="false">Контакты</button>
+  <button aria-controls="copies" aria-pressed="false">Резервные копии</button>
+ </div>
+ <section id="products">
+ <div class="admin"><h2 tabindex="-1">Работы <span id="amount"></span></h2><button class="primary" id="add">＋ Добавить работу</button></div>
  <p id="storage" role="status">Загружаем работы…</p>
- <div class="admin"><input type="search" id="find" placeholder="Поиск по названию" aria-label="Поиск по названию"><button class="secondary" id="preview">Открыть каталог ↗</button></div>
+ <div class="admin"><input type="search" id="find" placeholder="Поиск по названию или тегам" aria-label="Поиск по названию"><button class="secondary" id="preview">Открыть каталог ↗</button></div>
  <div id="rows"></div>
- <details id="catalogSettings">
-  <summary>Форматы кукол и категории</summary>
+ <div class="pages" role="navigation" aria-label="Страницы работ" hidden></div>
+ </section>
+ <section id="catalogSettings" hidden>
   <div class="catalog-lists">
    <section><h3>Форматы кукол</h3><div id="formatNames" class="tagSet"></div>
     <form id="newFormat"><label>Новый формат<input name="name" maxlength="48" required></label><button class="secondary">Добавить</button></form>
@@ -31,9 +34,40 @@
    </section>
   </div>
   <p id="catalogSettingsStatus" role="status"></p>
- </details>
- <p class="note">Копия содержит работы, фотографии и адрес для заказов. При загрузке она заменит весь каталог.</p>
+ </section>
+ <section id="banner" hidden>
+  <h2>Фотографии на главной</h2>
+  <p class="note">Нажмите на фото, перетащите на него файл или выберите рамку клавишей Tab и вставьте изображение из буфера. После обрезки снимок сохранится сразу.</p>
+  <div id="slots"></div>
+  <input id="bannerFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden>
+  <p id="bannerStatus" role="status"></p>
+ </section>
+ <section id="contacts" hidden>
+ <form id="contact">
+  <label for="handle">Telegram для заказов<span class="note">Укажите личный @ник или ссылку t.me на свой профиль.</span></label>
+  <input id="handle" disabled type="text" autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="@username" aria-describedby="contactStatus" maxlength="64">
+  <div class="contactButtons">
+   <button id="unlock" type="button" class="secondary">Изменить</button>
+   <button id="saveContact" class="secondary" type="submit" hidden>Сохранить</button>
+   <button id="cancelContact" type="button" hidden>Отмена</button>
+  </div>
+  <span id="contactStatus" role="status"></span>
+ </form>
+
+ <form id="socialForm">
+  <h3>Социальные сети</h3>
+  <p class="note">Значки появятся в шапке и внизу сайта. Оставьте поле пустым, чтобы скрыть значок.</p>
+  <label>Instagram<input type="url" name="instagram" maxlength="512" placeholder="https://www.instagram.com/username/"></label>
+  <label>TikTok<input type="url" name="tiktok" maxlength="512" placeholder="https://www.tiktok.com/@username"></label>
+  <label>ВКонтакте<input type="url" name="vk" maxlength="512" placeholder="https://vk.com/username"></label>
+  <button class="primary">Сохранить ссылки</button>
+  <p role="status" id="socialStatus"></p>
+ </form>
+ </section>
+ <section id="copies" hidden>
+ <p class="note">Копия содержит работы, фотографии, баннер, соцсети и адрес для заказов. При загрузке она заменит весь каталог.</p>
  <div class="download"><button class="secondary" id="backup">Скачать копию</button><button class="secondary" id="restore">Загрузить копию</button><input type="file" id="backupFile" accept=".json" hidden></div>
+ </section>
 </main>
 <dialog aria-labelledby="editTitle">
 <form>
@@ -53,7 +87,7 @@
  <label>Ссылка на пост в Telegram<input id="post" placeholder="https://t.me/mx_doll/1486" inputmode="url" autocomplete="off"></label>
  <small>Для постов @mx_doll подойдёт и номер. Оставьте поле пустым, чтобы скрыть ссылку.</small>
   <div id="images"></div>
-  <button type="button" class="uploader">＋ Добавить фотографии</button>
+  <button type="button" class="uploader">＋ Добавить фотографии · Перетащите сюда или вставьте из буфера (Ctrl+V)</button>
   <input id="upload" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple hidden>
   <span id="size" role="status"></span>
   <p class="note">До 8 фото на работу. JPEG, PNG, WebP или AVIF. Длинная сторона копии — до 1 600 пикселей. Оригиналы на устройстве не изменятся.</p>

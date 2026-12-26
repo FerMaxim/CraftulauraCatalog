@@ -1,7 +1,10 @@
+import {bannerPhoto, paginator} from './catalog.js';
+
 const {
   works,
   photos,
   telegram,
+  socials,
   formats,
   categories
 } = JSON.parse(document.getElementById('catalog-data').textContent);
@@ -15,12 +18,6 @@ const paths = {
   external: 'M6 18 18 6 M6 6h12v12',
   down: 'M6 9l6 6 6-6',
   search: 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM15 15l6 6',
-  wing: 'M12 12C3-3-2 6 5 13c-5 4 2 12 7 2 5 10 12 2 7-2 7-7 2-16-7-1Zm0 0v3m0-3-2-7m2 7 2-7',
-  crown: 'M4 16 2 6l6 5 4-8 4 8 6-5-2 10H4Zm1 4h14',
-  shoe: 'M4 5c5 0 6 10 13 10h3c1 0 2 2 2 4H12C9 19 9 12 5 12v7H3v-8Q1 8 4 5Z',
-  shirt: 'M9 3q3 5 6 0l7 4-3 5-2-1v10H7V11l-2 1-3-5z',
-  box: 'M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5M12 12v10 M7.5 4.5l9 5',
-  wand: 'M3 18 16 5l3 3L6 21z M12 9l3 3 M6 2v6 M3 5h6 M18 14v6 M15 17h6',
   close: 'M6 6l12 12M6 18L18 6',
   prev: 'M15 5l-7 7 7 7',
   next: 'M9 5l7 7-7 7',
@@ -38,10 +35,6 @@ const workUrl = w => publicPage ? location.origin + location.pathname + '#work-'
 const post = w => w.post ? 'https://t.me/' + (w.post.includes('/') ? w.post : 'mx_doll/' + w.post) : '';
 const photo = (id, title = '', lazy = false) =>
   `<img decoding="async" loading="${lazy ? 'lazy' : 'eager'}" data-photo="${id}" src="${photos[id]}" alt="${escapeHTML(title)}">`;
-const categoryIcons = new Map([
-  ['Крылья', 'wing'], ['Обувь', 'shoe'], ['Одежда', 'shirt'],
-  ['Аксессуары', 'crown'], ['Миниатюры', 'box'], ['Кастом', 'wand']
-]);
 const dialog = $('dialog'),
   grid = $('#grid'),
   query = $('#query'),
@@ -53,15 +46,32 @@ const contact = 'https://t.me/' + telegram;
 $$('[data-contact]').forEach(a => a.href = contact);
 $$('[data-icon]').forEach(el => el.outerHTML = icon(el.dataset.icon));
 $$('.snap').forEach((el, i) => {
-  const preferred = ['1438-0', '1467-0', '1340-0'][i];
-  el.innerHTML = photo(photos[preferred] ? preferred : works[i % works.length].images[0]);
+  el.innerHTML = photo(bannerPhoto({photos, works}, i));
 });
+const networks = {
+  instagram: ['Instagram', '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.6" r="1.2"/>'],
+  tiktok: ['TikTok', '<path d="M13 2h3.5c.3 3.2 2 5 5 5.3v3.6a9 9 0 0 1-5-1.6v6a6.8 6.8 0 1 1-8-6.7v3.8a3.1 3.1 0 1 0 4.5 2.9Z"/>'],
+  vk: ['ВКонтакте', '<path d="M1 5h4c.4 4.8 2.6 8.3 5.1 8.8V5h3.7v5c2.4-.3 4.6-3.1 5.2-5h3.7c-.6 2.6-2.9 5.4-5 6.6 2.1 1 4.9 3.6 5.8 7.4h-4c-.8-2.4-2.9-4.9-5.7-5.2V19C5.7 19 1.4 13.4 1 5Z"/>']
+};
+for (const [key, [label, shape]] of Object.entries(networks)) {
+  if (!socials[key]) continue;
+  for (const group of $$('.socials')) {
+    const link = document.createElement('a');
+    link.href = socials[key];
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.setAttribute('aria-label', label);
+    link.title = label;
+    link.innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + shape + '</svg>';
+    group.append(link);
+  }
+}
 const specialFormats = ['По меркам', 'Любой формат'];
 format.replaceChildren(new Option('Все форматы', ''),
   ...formats.filter(name => !specialFormats.includes(name)).map(name => new Option(name, name)));
 const allCategories = ['Все работы', ...categories];
 $('.categories').innerHTML = allCategories.map(name =>
-  `<button data-cat="${escapeHTML(name)}">${icon(categoryIcons.get(name) ?? 'grid')}${escapeHTML(name)}</button>`
+  `<button data-cat="${escapeHTML(name)}">${escapeHTML(name)}</button>`
 ).join('');
 const matchFormat = (w, f) => !f || w.format === 'Любой формат' || w.format.split(', ').some(v => v === f || (
   f === 'Monster High' && v.startsWith('Monster High')));
@@ -168,7 +178,8 @@ function card(w, index) {
   <div class="tagSet cardTags">${tagsOf(w,2)}</div></article>`;
 }
 
-function render() {
+const paginate = paginator($('.pages'), $('#heading'), render);
+function render(resetPage = false) {
   const list = matching(filters);
   $('#selected').hidden = $('#tagCount').hidden = !filters.size;
   $('#selected').innerHTML = [...filters].map(t => tagChip(t, 'filter', icon('close', 14))).join('') +
@@ -176,12 +187,12 @@ function render() {
   $('#tagCount').textContent = filters.size;
   $('#amount').textContent = list.length;
   $$('[data-cat]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cat === chosen)));
-  grid.innerHTML = list.map(card).join('') ||
+  grid.innerHTML = paginate(list, resetPage).map(card).join('') ||
     '<div class="empty"><h3>Таких работ пока нет</h3><p>Попробуйте другой запрос или обсудите свой эскиз с мастером.</p><button class="secondary" data-action="reset">Сбросить фильтры</button></div>';
 }
 
 function refresh() {
-  render()
+  render(true)
 }
 
 function reset() {
@@ -213,7 +224,7 @@ function openWork(id) {
   ${w.images.length>1?`<button class="prev" data-action="prev" aria-label="Предыдущий кадр">${icon('prev')}</button><button class="next" data-action="next" aria-label="Следующий кадр">${icon('next')}</button><div class="thumbs">${w.images.map((p,i)=>`<button aria-label="Фото ${i+1}" data-slide="${i}">${photo(p)}</button>`).join('')}</div>`:''}
  </div>
  <div class="description"><span class="tag">${escapeHTML(w.category)}</span><h2 id="dialogTitle">${escapeHTML(w.title)}</h2>
- <p>${escapeHTML(w.description)}</p><h4>Формат куклы</h4><p>${escapeHTML(w.format)}</p>
+ <p class="workText">${escapeHTML(w.description)}</p><h4>Формат куклы</h4><p>${escapeHTML(w.format)}</p>
  ${w.note?'<p>'+escapeHTML(w.note)+'</p>':''}
  <div class="tagSet">${tagsOf(w)}</div>
  ${post(w)?'<a href="'+post(w)+'" target="_blank" rel="noopener noreferrer">Смотреть пост в Telegram '+icon('external',16)+'</a>':'<br>'}

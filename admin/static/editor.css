@@ -513,3 +513,53 @@ button:disabled {
   padding: 0;
   accent-color: var(--pink);
 }
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 24px 0
+}
+.tabs button {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 22px;
+  background: white;
+  border: 1px solid var(--line)
+}
+.tabs button:hover { border-color: var(--pink) }
+.tabs button[aria-pressed=true] { color: white; background: var(--pink); border-color: var(--pink) }
+#socialForm, #banner {
+  margin: 20px 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 16px
+}
+#socialForm .primary { justify-self: start }
+#handle:disabled { color: var(--soft); background: var(--bg) }
+.contactButtons { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
+#slots {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 16px;
+  margin: 20px 0
+}
+#banner .note { margin-top: 10px }
+.slot {
+  width: 100%;
+  flex-direction: column;
+  border: 2px dashed #e1b4cf;
+  border-radius: 16px;
+  padding: 12px;
+  color: var(--pink)
+}
+.slot strong { color: var(--ink) }
+.slot img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: 8px; pointer-events: none }
+.resetPhoto { color: var(--soft); font-size: 13px; margin: 12px auto }
+.dragging, .slot:hover { background: var(--pale); border-color: var(--pink) }
+@media (max-width:600px) {
+  #slots { grid-template-columns: 1fr; max-width: 260px; margin-inline: auto }
+  .tabs button { font-size: 13px; padding: 0 10px }
+  #contact input { grid-column: 1/-1 }
+}

@@ -18,6 +18,7 @@
     <path fill="white" d="M32 32C29 29 22 25 25 20Q28 16 32 20Q36 16 39 20C42 25 35 29 32 32"/>
    </svg>Craftulaura
   </a>
+  <div class="socials"></div>
   <nav aria-label="Меню">
    <button id="all" class="active"><i data-icon="grid"></i>Каталог</button>
    <a class="rulesLink" href="https://t.me/mx_doll/671" target="_blank" rel="noopener noreferrer"><i data-icon="book"></i>Условия заказа<i data-icon="external"></i></a>
@@ -43,7 +44,7 @@
  </section>
  <section id="gallery" aria-labelledby="heading">
   <div class="toolbar">
-   <div class="title"><h2 id="heading">Каталог работ</h2><span id="amount" aria-live="polite"></span></div>
+   <div class="title"><h2 id="heading" tabindex="-1">Каталог работ</h2><span id="amount" aria-live="polite"></span></div>
    <label class="search"><i data-icon="search"></i><input id="query" type="search" placeholder="Название или тег" aria-label="Поиск по названию или тегам"></label>
    <button id="tagsOpen" class="secondary" data-action="tags" aria-haspopup="dialog"><i data-icon="tag"></i>Теги<span id="tagCount" hidden></span></button>
    <label class="select"><select id="format" aria-label="Формат куклы"></select><i data-icon="down"></i></label>
@@ -51,10 +52,11 @@
   <div class="categories" aria-label="Категории"></div>
   <div id="selected" class="tagSet" aria-label="Выбранные теги" hidden></div>
   <div id="grid"></div>
+  <div class="pages" role="navigation" aria-label="Страницы каталога" hidden></div>
  </section>
  <section class="custom"><div><h2>Есть идея для своего образа?</h2><p>Покажите эскиз или фото и укажите формат куклы. Обсудим детали в Telegram.</p></div><a data-contact rel="noreferrer" class="primary">Обсудить идею<i data-icon="plane"></i></a></section>
 </main>
-<footer class="wrap"><b>Craftulaura</b><a href="https://t.me/mx_doll" target="_blank" rel="noopener noreferrer">Канал мастерской</a><a href="https://t.me/mx_doll/671" target="_blank" rel="noopener noreferrer">Условия заказа</a></footer>
+<footer class="wrap"><b>Craftulaura</b><div class="socials"></div><a href="https://t.me/mx_doll" target="_blank" rel="noopener noreferrer">Канал мастерской</a><a href="https://t.me/mx_doll/671" target="_blank" rel="noopener noreferrer">Условия заказа</a></footer>
 <dialog aria-labelledby="dialogTitle"></dialog>
 {{ catalog|json_script:"catalog-data" }}
 <script type="module" src="/static/gallery.js"></script>

@@ -12,6 +12,7 @@ def default_categories():
 
 
 class Catalog(models.Model):
+    socials = models.JSONField(default=dict)
     telegram = models.CharField(max_length=32)
     revision = models.PositiveBigIntegerField(default=1)
     formats = models.JSONField(default=default_formats)
@@ -35,7 +36,9 @@ class Work(models.Model):
 
 class Photo(models.Model):
     id = models.CharField(primary_key=True, max_length=40)
-    work = models.ForeignKey(Work, related_name="photos", on_delete=models.CASCADE)
+    work = models.ForeignKey(
+        Work, null=True, related_name="photos", on_delete=models.CASCADE
+    )
     position = models.PositiveSmallIntegerField()
     digest = models.CharField(max_length=64, db_index=True)
     size = models.PositiveIntegerField()

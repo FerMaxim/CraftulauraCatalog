@@ -1,3 +1,4 @@
+import {bannerDefaults, bannerPhoto, paginator} from './catalog.js';
 import {cropPhoto} from './crop.js';
 
 const $ = s => document.querySelector(s),
@@ -231,7 +232,22 @@ function setContactStatus(message, invalid = false) {
   $('#handle').setAttribute('aria-invalid', String(invalid));
 }
 
+function lockContact() {
+  $('#handle').disabled = true;
+  $('#handle').value = '@' + data.telegram;
+  $('#unlock').hidden = false;
+  $('#saveContact').hidden = $('#cancelContact').hidden = true;
+  setContactStatus('');
+}
+$('#unlock').onclick = () => {
+  $('#handle').disabled = false;
+  $('#unlock').hidden = true;
+  $('#saveContact').hidden = $('#cancelContact').hidden = false;
+  $('#handle').focus();
+};
+$('#cancelContact').onclick = lockContact;
 function saveContact() {
+  if ($('#handle').disabled) return;
   let name;
   try {
     name = username($('#handle').value)
@@ -246,7 +262,7 @@ function saveContact() {
     telegram: name
   }).then(() => {
     data.telegram = name;
-    $('#handle').value = '@' + name;
+    lockContact();
     setContactStatus('Адрес обновлён в каталоге.');
   }).catch(err => setContactStatus(err.message, true));
 }
@@ -261,6 +277,10 @@ function clean(raw) {
     ids = new Set(),
     workIds = new Set();
   if (!Array.isArray(raw.works) || !raw.works.length) throw Error('Нужна хотя бы одна работа.');
+  for (const index of bannerDefaults.keys()) {
+    const key = 'banner-' + index;
+    if (Object.hasOwn(raw.photos, key)) photos[key] = raw.photos[key];
+  }
   const catalogFormats = raw.formats ?? [...new Set([...data.formats, ...raw.works.flatMap(w => w.format.split(', '))])];
   const catalogCategories = raw.categories ?? [...new Set([...data.categories, ...raw.works.map(w => w.category)])];
   const works = raw.works.map(w => {
@@ -304,6 +324,7 @@ function clean(raw) {
   return {
     works,
     photos,
+    socials: raw.socials ?? {},
     formats: catalogFormats,
     categories: catalogCategories,
     telegram: username(raw.telegram ?? base.telegram)
@@ -314,20 +335,23 @@ function status() {
   $('#storage').textContent = 'Изменения появятся в каталоге сразу после сохранения.';
 }
 
-function list() {
+const paginate = paginator($('.pages'), $('#products h2'), list);
+function list(reset = false) {
   $('#amount').textContent = data.works.length;
-  $('#find').placeholder = 'Поиск по названию или тегам';
-  $('#rows').innerHTML = data.works.map((w, i) => tagKey([w.title, ...(w.tags || [])].join(' ')).includes(
-      tagKey($('#find').value.trim().replace(/^#/, ''))) ?
-    `<button class="entry" data-index="${i}"><img alt="" src="${data.photos[w.images[0]]}"><span>${esc(w.title)}<small>${esc(w.category)} · ${esc(w.format)}</small></span><b>Изменить</b></button>` :
-    '').join('') || '<p class="sheet">Совпадений нет.</p>';
+  const term = tagKey($('#find').value.trim().replace(/^#/, ''));
+  const matches = data.works.map((w, i) => ({w, i})).filter(({w}) =>
+    tagKey([w.title, ...(w.tags || [])].join(' ')).includes(term));
+  $('#rows').innerHTML = paginate(matches, reset).map(({w, i}) =>
+    `<button class="entry" data-index="${i}"><img alt="" src="${data.photos[w.images[0]]}"><span>${esc(w.title)}<small>${esc(w.category)} · ${esc(w.format)}</small></span><b>Изменить</b></button>`
+  ).join('') || '<p class="sheet">Совпадений нет.</p>';
 }
-async function commit(next) {
+async function commit(next, reset = false) {
   const validated = clean(next);
   await publish(validated);
   data = validated;
-  $('#find').value = '';
-  list();
+  if (reset) $('#find').value = '';
+  list(reset);
+  drawBanner();
   renderFormats();
   renderCategories();
   $('#storage').textContent = 'Сохранено в каталоге.';
@@ -405,7 +429,7 @@ dialog.oncancel = e => {
 };
 $('#cancel').onclick = () => dialog.close();
 $('#add').onclick = () => edit(-1);
-$('#find').oninput = list;
+$('#find').oninput = () => list(true);
 $('#rows').onclick = e => {
   const b = e.target.closest('[data-index]');
   if (b) edit(+b.dataset.index)
@@ -426,7 +450,7 @@ $('dialog form').onsubmit = async e => {
   const w = {
     title: $('#name').value.trim(),
     category: $('#category').value,
-    description: $('#text').value.trim(),
+    description: $('#text').value,
     note: $('#note').value.trim(),
     format,
     post,
@@ -450,7 +474,7 @@ $('dialog form').onsubmit = async e => {
       works,
       photos,
       telegram: data.telegram
-    });
+    }, editing === -1);
     dialog.close()
   } catch (err) {
     $('.error').textContent = err.message
@@ -492,7 +516,10 @@ const kb = v => Math.max(1, Math.round(v / 1024)) + ' КБ';
 $('#upload').onchange = async e => {
   const files = Array.from(e.target.files);
   e.target.value = '';
-  if (!files.length) return;
+  addPhotos(files);
+};
+async function addPhotos(files) {
+  if (working || !files.length) return;
   if (files.length + frames.length > 8) return $('.error').textContent =
     'В одной работе может быть до 8 фото.';
   busy(true);
@@ -531,9 +558,10 @@ $('#backupFile').onchange = async e => {
     });
     if (confirm('Заменить каталог на сайте?' + ' В копии работ — ' + imported.works.length +
         '. Telegram для заказов — @' + imported.telegram + '.')) {
-      await commit(imported);
-      $('#handle').value = '@' + data.telegram;
-      setContactStatus('');
+      await commit(imported, true);
+      lockContact();
+      fillSocials();
+      alert('Копия загружена.');
     }
   } catch (err) {
     alert(err instanceof SyntaxError ? 'Нужен файл JSON, сохранённый редактором Craftulaura.' : err
@@ -560,8 +588,130 @@ window.addEventListener('pageshow', e => {
   if (e.persisted) location.reload()
 });
 $('#preview').onclick = () => window.open('/', '_blank', 'noopener,noreferrer');
-$('#handle').value = '@' + data.telegram;
+lockContact();
+fillSocials();
+drawBanner();
 status();
 list();
 renderFormats();
 renderCategories();
+
+const tabs = $$('.tabs button');
+for (const tab of tabs) {
+  tab.onclick = () => {
+    if (tab.getAttribute('aria-pressed') === 'true') return;
+    lockContact();
+    for (const other of tabs) {
+      other.setAttribute('aria-pressed', String(other === tab));
+      document.getElementById(other.getAttribute('aria-controls')).hidden = other !== tab;
+    }
+  };
+}
+
+function fillSocials() {
+  for (const input of $$('#socialForm input')) input.value = data.socials[input.name] || '';
+  $('#socialStatus').textContent = '';
+}
+$('#socialForm').onsubmit = async event => {
+  event.preventDefault();
+  const socials = {};
+  const feedback = $('#socialStatus');
+  for (const input of $$('#socialForm input')) {
+    if (!input.value) continue;
+    const url = new URL(input.value);
+    const domains = {instagram: ['instagram.com'], tiktok: ['tiktok.com'], vk: ['vk.com', 'vk.ru']};
+    if (url.protocol !== 'https:' || url.username || url.password || url.port || url.pathname === '/' ||
+        !domains[input.name].includes(url.hostname.replace(/^www\./, ''))) {
+      feedback.textContent = 'Укажите ссылку на профиль, например ' + input.placeholder;
+      input.focus();
+      return;
+    }
+    socials[input.name] = url.href;
+  }
+  try {
+    await commit({...data, socials});
+    feedback.textContent = 'Ссылки сохранены.';
+  } catch (error) {
+    feedback.textContent = error.message;
+  }
+};
+$('#socialForm').oninput = () => $('#socialStatus').textContent = '';
+
+function dropZone(zone, receive) {
+  zone.ondragover = event => {
+    if (!event.dataTransfer.types.includes('Files')) return;
+    event.preventDefault();
+    zone.classList.add('dragging');
+  };
+  zone.ondragleave = () => zone.classList.remove('dragging');
+  zone.ondrop = event => {
+    event.preventDefault();
+    zone.classList.remove('dragging');
+    receive([...event.dataTransfer.files]);
+  };
+}
+for (const type of ['dragover', 'drop']) {
+  document.addEventListener(type, event => {
+    if (event.dataTransfer.types.includes('Files')) event.preventDefault();
+  });
+}
+dropZone($('.uploader'), addPhotos);
+document.addEventListener('paste', event => {
+  const files = [...event.clipboardData.files].filter(file => file.type.startsWith('image/'));
+  if (!files.length || $('#cropDialog').open) return;
+  const slot = event.target.closest('[data-slot]');
+  if (!dialog.open && !slot) return;
+  event.preventDefault();
+  if (dialog.open) addPhotos(files);
+  else updateBanner(Number(slot.dataset.slot), files);
+});
+
+function drawBanner() {
+  $('#slots').innerHTML = ['Слева', 'По центру', 'Справа'].map((label, index) =>
+    `<div><button class="slot" data-slot="${index}"><strong>${label}</strong>
+      <img src="${data.photos[bannerPhoto(data, index)]}" alt="">Заменить фото</button>
+      ${data.photos['banner-' + index] ? '<button class="resetPhoto">Вернуть стандартное</button>' : ''}</div>`
+  ).join('');
+  for (const slot of $$('.slot')) {
+    const index = Number(slot.dataset.slot);
+    slot.onclick = () => {
+      $('#bannerFile').dataset.index = index;
+      $('#bannerFile').click();
+    };
+    dropZone(slot, files => updateBanner(index, files));
+    if (slot.nextElementSibling) slot.nextElementSibling.onclick = () => {
+      if (confirm('Вернуть стандартное фото?')) updateBanner(index, null);
+    };
+  }
+}
+$('#bannerFile').onchange = event => {
+  const files = [...event.target.files];
+  event.target.value = '';
+  if (files.length) updateBanner(Number(event.target.dataset.index), files);
+};
+async function updateBanner(index, files) {
+  if (working || writing) return;
+  const feedback = $('#bannerStatus');
+  if (files && files.length !== 1) {
+    feedback.textContent = 'Для каждой рамки выберите одно изображение.';
+    return;
+  }
+  working = true;
+  feedback.textContent = '';
+  try {
+    const photos = {...data.photos};
+    const key = 'banner-' + index;
+    if (files) {
+      const photo = await preparePhoto(files[0], 'Фото для баннера');
+      if (!photo) return;
+      photos[key] = photo.src;
+    } else delete photos[key];
+    await commit({...data, photos});
+    feedback.textContent = 'Баннер сохранён.';
+    $$('.slot')[index].focus();
+  } catch (error) {
+    feedback.textContent = error.message;
+  } finally {
+    working = false;
+  }
+}

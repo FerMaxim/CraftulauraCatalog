@@ -1,6 +1,12 @@
 import re
 import unicodedata
 
+BANNER_KEYS = ("banner-0", "banner-1", "banner-2")
+SOCIAL_DOMAINS = {
+    "instagram": ("instagram.com",),
+    "tiktok": ("tiktok.com",),
+    "vk": ("vk.com", "vk.ru"),
+}
 CATEGORIES = ("Крылья", "Обувь", "Одежда", "Аксессуары", "Миниатюры", "Кастом")
 DEFAULT_FORMATS = (
     "По меркам",
@@ -64,6 +70,16 @@ def clean_names(available, fixed=(), limit=48):
     return names
 
 
+def clean_socials(values):
+    verify(isinstance(values, dict) and values.keys() <= SOCIAL_DOMAINS.keys())
+    for key, link in values.items():
+        verify(isinstance(link, str) and len(link) <= 512)
+        match = re.fullmatch(r"https://(?:www\.)?([a-z.]+)/[^\s\\]+", link)
+        verify(match and match[1] in SOCIAL_DOMAINS[key] and link.isprintable())
+        link.encode("utf-8")
+    return values
+
+
 def clean(payload):
     name = payload["telegram"]
     verify(USER.fullmatch(name) and name.lower() not in DENY)
@@ -75,6 +91,11 @@ def clean(payload):
     categories = clean_names(payload.get("categories", list(CATEGORIES)), limit=32)
     verify(all(category.casefold() != "все работы" for category in categories))
     works, photos, ids = [], {}, set()
+    for key in BANNER_KEYS:
+        if key in payload["photos"]:
+            source = payload["photos"][key]
+            verify(isinstance(source, str) and len(source) <= 8_000_000)
+            photos[key] = source
     for w in payload["works"]:
         item = {
             key: w[key]
@@ -123,6 +144,7 @@ def clean(payload):
         works.append(item)
     return {
         "telegram": name,
+        "socials": clean_socials(payload.get("socials", {})),
         "works": works,
         "photos": photos,
         "formats": formats,

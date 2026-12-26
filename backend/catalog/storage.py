@@ -12,7 +12,7 @@ from django.db import transaction
 from PIL import Image, UnidentifiedImageError
 
 from .models import Catalog, Photo, Work
-from .validation import clean, verify
+from .validation import BANNER_KEYS, clean, verify
 
 JPEG = "data:image/jpeg;base64,"
 FIELDS = ("id", "title", "category", "description", "note", "post", "format", "tags")
@@ -75,7 +75,10 @@ def snapshot(backup=False):
     for _ in range(3):
         catalog = Catalog.objects.get(pk=1)
         works = []
-        photos = {}
+        photos = {
+            photo.id: url(photo.digest)
+            for photo in Photo.objects.filter(work__isnull=True)
+        }
         for work in Work.objects.prefetch_related("photos"):
             entry = {key: getattr(work, key) for key in FIELDS}
             entry["images"] = []
@@ -95,6 +98,7 @@ def snapshot(backup=False):
         "works": works,
         "photos": photos,
         "telegram": catalog.telegram,
+        "socials": catalog.socials,
         "formats": catalog.formats,
         "categories": catalog.categories,
         "revision": str(catalog.revision),
@@ -160,10 +164,16 @@ def save_catalog(payload, expected):
                 Photo(
                     id=key, digest=digest, position=index, work_id=work["id"], size=size
                 ).save()
+        for position, key in enumerate(BANNER_KEYS):
+            if key in pictures:
+                digest, size = pictures[key]
+                if key not in existing or existing[key].digest != digest:
+                    Photo(id=key, position=position, digest=digest, size=size).save()
         if not current:
             current = Catalog(id=1)
         else:
             current.revision += 1
+        current.socials = data["socials"]
         current.telegram = data["telegram"]
         current.formats = data["formats"]
         current.categories = data["categories"]

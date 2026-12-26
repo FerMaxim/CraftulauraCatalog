@@ -117,6 +117,41 @@ class CatalogTests(TestCase):
         self.assertEqual(snapshot()["works"][0]["tags"], ["Чёрный", "На заказ"])
         self.assertNotContains(self.client.get("/"), "Изменение </script>")
 
+    def test_banner_and_socials(self):
+        self.authenticate()
+        original = snapshot()
+        data = snapshot()
+        data["socials"] = {"vk": "https://vk.com/example"}
+        source = data["works"].pop()["images"][0]
+        data["photos"]["banner-1"] = snapshot(backup=True)["photos"][source]
+        self.assertEqual(self.save(data).status_code, 200)
+        saved = snapshot()
+        self.assertEqual(saved["socials"], data["socials"])
+        self.assertEqual(saved["photos"]["banner-1"], original["photos"][source])
+        image = self.client.get(saved["photos"]["banner-1"])
+        self.assertEqual(image.status_code, 200)
+        image.close()
+        backup = snapshot(backup=True)
+        self.assertTrue(backup["photos"]["banner-1"].startswith("data:image/jpeg"))
+        self.assertEqual(self.save(backup).status_code, 200)
+        original.pop("socials")
+        original["revision"] = snapshot()["revision"]
+        original["works"].pop()
+        self.assertEqual(self.save(original).status_code, 200)
+        self.assertNotIn("banner-1", snapshot()["photos"])
+        self.assertEqual(snapshot()["socials"], {})
+
+    def test_invalid_socials(self):
+        self.authenticate()
+        data = snapshot()
+        for link in (
+            "javascript:alert(1)",
+            "https://vk.com.example.org/page",
+            "https://vk.com@evil.org/test",
+        ):
+            data["socials"] = {"vk": link}
+            self.assertEqual(self.save(data).status_code, 400)
+
     def test_invalid_images_and_posts(self):
         self.authenticate()
         invalid = snapshot()
