@@ -1,6 +1,6 @@
 document.querySelector('form').onsubmit = async e => {
   e.preventDefault();
-  const submit = document.querySelector('button');
+  const submit = document.querySelector('button[type=submit]');
   submit.disabled = true;
   document.querySelector('p').textContent = '';
   try {

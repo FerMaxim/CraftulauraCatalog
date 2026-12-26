@@ -70,13 +70,24 @@ p:empty {
   margin-right: 8px
 }
 
-@media (prefers-color-scheme: dark) {
-  :root { color-scheme: dark }
-  body { background: #18161e; color: #f7f1fa }
-  form, input { background: #24212c; border-color: #473e51 }
-  input { background: #18161e }
-  button { background: #bb2465 }
-  b { color: #ff91bf }
-  a { color: #c9c1d3 }
-  p { color: #ff98ac }
+
+:where([data-theme="dark"]) body { background: #18161e; color: #f7f1fa }
+:where([data-theme="dark"]) form,
+:where([data-theme="dark"]) input { background: #24212c; border-color: #473e51 }
+:where([data-theme="dark"]) input { background: #18161e }
+:where([data-theme="dark"]) button { background: #bb2465 }
+:where([data-theme="dark"]) b { color: #ff91bf }
+:where([data-theme="dark"]) a { color: #c9c1d3 }
+:where([data-theme="dark"]) p { color: #ff98ac }
+
+form .themePicker { float: right; margin: -6px 0 0 4px }
+:root[data-theme="dark"] {
+  --line: #473e51;
+  --soft: #c9c1d3;
+  --pink: #ff91bf;
+  --pale: #48263c
+}
+@media (max-width:360px) {
+  b { font-size: 19px }
+  .brand-icon { width: 32px; margin-right: 4px }
 }

@@ -1,0 +1,25 @@
+:root[data-theme="light"] { color-scheme: light }
+:root[data-theme="dark"] { color-scheme: dark }
+
+button.themePicker {
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 1px solid var(--line, #e8e4ed);
+  border-radius: 50%;
+  color: var(--soft, #6a6275)
+}
+.themePicker:active, .themePicker:hover, .themePicker:focus-visible {
+  color: var(--pink, #d82e74);
+  background: var(--pale, #fff0f6)
+}
+.themePicker:focus-visible { outline: 2px solid currentColor; outline-offset: 2px }
+:root[data-theme="light"] .lightIcon,
+:root[data-theme="dark"] .darkIcon { display: none }

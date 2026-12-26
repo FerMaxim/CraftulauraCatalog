@@ -13,7 +13,6 @@
 }
 
 :root {
-  color-scheme: light dark;
   --surface: white;
   --fill: var(--pink);
   --ink: #262330;
@@ -2164,7 +2163,7 @@ small {
 .storefront nav { margin: 0; justify-self: center }
 .storefront .brand { justify-self: start }
 .topActions { justify-self: end; gap: 14px }
-@media (max-width:1170px) {
+@media (max-width:1250px) {
   .topActions .primary span { display: none }
   .topActions { gap: 6px }
   .storefront nav { gap: 14px }
@@ -2200,39 +2199,62 @@ small {
     border-radius: 20px 20px 0 0
   }
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ink: #f7f1fa;
-    --soft: #c9c1d3;
-    --pink: #ff91bf;
-    --fill: #bb2465;
-    --line: #473e51;
-    --pale: #48263c;
-    --bg: #18161e;
-    --surface: #24212c;
-    --gray: var(--soft)
-  }
-  input::placeholder, textarea::placeholder { color: #b6aebe; opacity: 1 }
-  :focus-visible { outline-color: #d6aaff }
-  #hero {
-    background: radial-gradient(ellipse at 42% 0, #582d49, transparent 70%),
-                linear-gradient(110deg, #432334, #30294b)
-  }
-  .channel, .postLink, .postLink:hover, .close, .prev, .next { background: #282430f5; color: var(--ink) }
-  .custom { background: #30283e }
-  .search, .select, .categories button { border-color: var(--line); color: var(--ink) }
-  .intro p, .custom p, .description p, .sheet p, .search svg, .select svg,
-  .tagSet button, #amount, .readRules { color: var(--soft) }
-  .secondary:hover, .channel:hover, .categories button:hover, .order:hover,
-  .tagSet button:hover:not(:disabled), .tagSet button[aria-pressed=true] {
-    background: var(--pale);
-    color: var(--pink)
-  }
-  .categories button[aria-pressed=true] { background: var(--fill); color: white }
-  #amount, .tagSet button, .picture { background: #373040 }
-  .cardTags button { background: transparent; color: #dcafe5 }
-  .order, .share, .description>a, .tag { color: var(--pink) }
-  .primary:hover { background: #cc2a70 }
-  .categories { scrollbar-color: #845570 transparent }
-  dialog::backdrop { background: #0c0812b0 }
+
+:root[data-theme="dark"] {
+  --ink: #f7f1fa;
+  --soft: #c9c1d3;
+  --pink: #ff91bf;
+  --fill: #bb2465;
+  --line: #473e51;
+  --pale: #48263c;
+  --bg: #18161e;
+  --surface: #24212c;
+  --gray: var(--soft)
 }
+:where([data-theme="dark"]) input::placeholder,
+:where([data-theme="dark"]) textarea::placeholder { color: #b6aebe; opacity: 1 }
+:where([data-theme="dark"]) :focus-visible { outline-color: #d6aaff }
+:where([data-theme="dark"]) #hero {
+  background: radial-gradient(ellipse at 42% 0, #582d49, transparent 70%),
+              linear-gradient(110deg, #432334, #30294b)
+}
+:where([data-theme="dark"]) .channel,
+:where([data-theme="dark"]) .postLink,
+:where([data-theme="dark"]) .postLink:hover,
+:where([data-theme="dark"]) .close,
+:where([data-theme="dark"]) .prev,
+:where([data-theme="dark"]) .next { background: #282430f5; color: var(--ink) }
+:where([data-theme="dark"]) .custom { background: #30283e }
+:where([data-theme="dark"]) .search,
+:where([data-theme="dark"]) .select,
+:where([data-theme="dark"]) .categories button { border-color: var(--line); color: var(--ink) }
+:where([data-theme="dark"]) .intro p,
+:where([data-theme="dark"]) .custom p,
+:where([data-theme="dark"]) .description p,
+:where([data-theme="dark"]) .sheet p,
+:where([data-theme="dark"]) .search svg,
+:where([data-theme="dark"]) .select svg,
+:where([data-theme="dark"]) .tagSet button,
+:where([data-theme="dark"]) #amount,
+:where([data-theme="dark"]) .readRules { color: var(--soft) }
+:where([data-theme="dark"]) .secondary:hover,
+:where([data-theme="dark"]) .channel:hover,
+:where([data-theme="dark"]) .categories button:hover,
+:where([data-theme="dark"]) .order:hover,
+:where([data-theme="dark"]) .tagSet button:hover:not(:disabled),
+:where([data-theme="dark"]) .tagSet button[aria-pressed=true] {
+  background: var(--pale);
+  color: var(--pink)
+}
+:where([data-theme="dark"]) .categories button[aria-pressed=true] { background: var(--fill); color: white }
+:where([data-theme="dark"]) #amount,
+:where([data-theme="dark"]) .tagSet button,
+:where([data-theme="dark"]) .picture { background: #373040 }
+:where([data-theme="dark"]) .cardTags button { background: transparent; color: #dcafe5 }
+:where([data-theme="dark"]) .order,
+:where([data-theme="dark"]) .share,
+:where([data-theme="dark"]) .description>a,
+:where([data-theme="dark"]) .tag { color: var(--pink) }
+:where([data-theme="dark"]) .primary:hover { background: #cc2a70 }
+:where([data-theme="dark"]) .categories { scrollbar-color: #845570 transparent }
+:where([data-theme="dark"]) dialog::backdrop { background: #0c0812b0 }

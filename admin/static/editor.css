@@ -591,12 +591,20 @@ button:disabled {
   .frame button { min-height: 36px }
   .frame button.removePhoto { width: 36px }
 }
-@media (prefers-color-scheme: dark) {
-  .entry:hover, .uploader { background: var(--pale) }
-  input:not([type=checkbox]), textarea, select, #contact .secondary { border-color: var(--line) }
-  .formats label:has(:checked), .uploader { color: var(--pink); border-color: var(--pink) }
-  .frame button { background: #373040 }
-  #contactStatus { color: #86dfbb }
-  #tagEditor small { color: var(--soft) }
-  #contactStatus.invalid, .error, .remove { color: #ff98ac }
-}
+
+:where([data-theme="dark"]) .entry:hover,
+:where([data-theme="dark"]) .uploader { background: var(--pale) }
+:where([data-theme="dark"]) input:not([type=checkbox]),
+:where([data-theme="dark"]) textarea,
+:where([data-theme="dark"]) select,
+:where([data-theme="dark"]) #contact .secondary { border-color: var(--line) }
+:where([data-theme="dark"]) .formats label:has(:checked),
+:where([data-theme="dark"]) .uploader { color: var(--pink); border-color: var(--pink) }
+:where([data-theme="dark"]) .frame button { background: #373040 }
+:where([data-theme="dark"]) #contactStatus { color: #86dfbb }
+:where([data-theme="dark"]) #tagEditor small { color: var(--soft) }
+:where([data-theme="dark"]) #contactStatus.invalid,
+:where([data-theme="dark"]) .error,
+:where([data-theme="dark"]) .remove { color: #ff98ac }
+
+.top .themePicker { margin-left: auto }

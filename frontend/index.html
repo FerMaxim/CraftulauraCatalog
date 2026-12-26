@@ -3,11 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfafd">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#18161e">
 <meta name="description" content="Работы Craftulaura для Monster High, Ever After High, Barbie, BJD и других кукол. 3D-печать крыльев, обуви, аксессуаров и миниатюр на заказ.">
 <title>Craftulaura — каталог работ для кукол</title>
+{% include "theme_head.html" %}
 <link rel="icon" href="/static/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/gallery.css">
 </head>
@@ -26,6 +24,7 @@
    <button id="socialMenu" aria-haspopup="dialog" hidden>Соцсети<i data-icon="down"></i></button>
   </nav>
   <div class="topActions"><div class="socials"></div><a class="primary" data-contact rel="noreferrer"><i data-icon="plane"></i><span>Написать в </span>Telegram</a>
+   {% include "theme.html" %}
   </div>
  </div>
 </header>
