@@ -560,32 +560,7 @@ button:disabled {
   #contact input { grid-column: 1/-1 }
 }
 
-#traffic { padding-bottom: 36px }
-#traffic .note { margin-block: 12px }
-#totals {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(5px, 2vw, 18px);
-  margin: 20px 0
-}
-#totals div {
-  padding: clamp(10px, 2vw, 20px) 4px;
-  border-radius: 14px;
-  text-align: center;
-  font-size: clamp(12px, 2vw, 14px);
-  color: var(--soft);
-  background: var(--surface);
-  border: 1px solid var(--line)
-}
-#totals strong { display: block; font-size: clamp(21px, 4vw, 30px); color: var(--pink); overflow-wrap: anywhere }
-#traffic table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums }
-#traffic caption { text-align: left; font-weight: 750; font-size: 18px; margin-bottom: 10px }
-#traffic th, #traffic td { padding: 10px 4px; text-align: right; border-bottom: 1px solid var(--line) }
-#traffic th:first-child { text-align: left }
-#traffic progress { width: 60%; height: 10px; accent-color: var(--fill); margin-right: 12px }
 @media (max-width:600px) {
-  #traffic progress { width: 12vw; margin-right: 6px }
-  #traffic table { font-size: 13px }
   .tabs { display: grid; grid-template-columns: repeat(2, 1fr); margin: 14px 0 }
   .tabs button { min-height: 44px; padding: 4px; line-height: 1.25 }
   .frame button { min-height: 36px }

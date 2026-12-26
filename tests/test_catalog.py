@@ -1,8 +1,11 @@
 import io
+import json
+import re
 import secrets
 import tempfile
 from pathlib import Path
 from unittest.mock import patch
+from xml.etree import ElementTree
 
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
@@ -163,6 +166,109 @@ class CatalogTests(TestCase):
         self.assertEqual(days[0]["visitors"], 2)
         self.assertEqual(days[1]["views"], 0)
         self.assertNotIn("traffic", snapshot())
+
+    def test_articles_lifecycle(self):
+        admin = "/admin/articles"
+        self.assertEqual(self.client.get(admin).status_code, 401)
+        self.assertEqual(
+            self.client.post(admin, headers=self.headers()).status_code, 401
+        )
+        self.authenticate()
+        self.assertEqual(self.client.post(admin).status_code, 403)
+        work = Work.objects.first()
+        payload = {
+            "action": "draft",
+            "title": "Пара крыльев </script>",
+            "summary": "История проекта",
+            "work": work.pk,
+            "body": "Вступление\n\n## Подготовка\nАккуратно <script>abc</script>",
+        }
+        item = self.client.post(admin, payload, headers=self.headers()).json()
+        url = item["url"]
+        endpoint = admin + "/" + str(item["id"])
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertNotContains(self.client.get("/articles/"), payload["summary"])
+        self.assertNotContains(self.client.get("/sitemap.xml"), url)
+        self.assertEqual(self.client.get(endpoint).json()["body"], payload["body"])
+        payload.update(action="publish", updated=item["updated"])
+        published = self.client.post(endpoint, payload, headers=self.headers()).json()
+        self.assertEqual(
+            self.client.post(endpoint, payload, headers=self.headers()).status_code, 409
+        )
+        self.assertEqual(self.client.post(url, headers=self.headers()).status_code, 405)
+        page = self.client.get(url)
+        self.assertContains(page, "<h2>Подготовка</h2>")
+        self.assertNotContains(page, "<script>abc")
+        self.assertContains(page, f"/works/{work.pk}/")
+        self.assertNotContains(page, "Другие статьи")
+        markup = re.search(
+            r'application/ld\+json">(.+?)</script>', page.content.decode()
+        )
+        self.assertEqual(json.loads(markup[1])["headline"], payload["title"])
+        self.assertContains(self.client.get("/sitemap.xml"), url)
+        self.assertContains(self.client.get("/articles/"), url)
+        other = self.client.post(
+            admin, {**payload, "title": "Ещё статья"}, headers=self.headers()
+        ).json()
+        self.assertContains(self.client.get(url), other["url"])
+        payload.update(action="draft", updated=published["updated"])
+        draft = self.client.post(endpoint, payload, headers=self.headers()).json()
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertEqual(
+            self.client.post(
+                endpoint,
+                {"action": "delete", "updated": draft["updated"]},
+                headers=self.headers(),
+            ).status_code,
+            204,
+        )
+        self.assertEqual(self.client.get(endpoint).status_code, 404)
+
+    def test_indexable_pages(self):
+        work = Work.objects.first()
+        url = f"/works/{work.pk}/"
+        self.assertContains(self.client.get("/"), f'href="{url}"')
+        self.assertContains(
+            self.client.get(url), f'rel="canonical" href="http://testserver{url}"'
+        )
+        self.assertContains(
+            self.client.get("/?page=2"),
+            'rel="canonical" href="http://testserver/?page=2"',
+        )
+        self.assertEqual(self.client.get("/?page=7").status_code, 404)
+        self.assertContains(
+            self.client.get("/robots.txt"), "http://testserver/sitemap.xml"
+        )
+        sitemap = self.client.get("/sitemap.xml")
+        ElementTree.fromstring(sitemap.content)
+        self.assertContains(sitemap, url)
+        self.assertNotContains(sitemap, "/admin")
+        self.assertEqual(self.client.get("/admin")["X-Robots-Tag"], "noindex, nofollow")
+
+    def test_analytics_events(self):
+        client = Client()
+        work = Work.objects.first()
+        client.post("/api/view", {"screen": "small", "source": "search"})
+        for event in ("open", "order", "work"):
+            self.assertEqual(
+                client.post("/api/view", {"event": event, "key": work.pk}).status_code,
+                204,
+            )
+        self.assertEqual(
+            client.post("/api/view", {"event": "article", "key": "123"}).status_code,
+            400,
+        )
+        self.authenticate()
+        result = self.client.get("/admin/traffic?days=7").json()
+        self.assertEqual(len(result["previous"]), 7)
+        today = result["days"][0]
+        self.assertEqual(
+            (today["views"], today["visitors"], today["orders"], today["works"]),
+            (2, 1, 1, 2),
+        )
+        self.assertEqual(result["ranking"]["work"][0]["label"], work.title)
+        self.assertEqual(result["ranking"]["screen"][0]["label"], "small")
+        self.assertEqual(self.client.get("/admin/traffic?days=8").status_code, 400)
 
     def test_invalid_socials(self):
         self.authenticate()

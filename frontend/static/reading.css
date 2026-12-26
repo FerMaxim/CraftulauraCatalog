@@ -1,0 +1,58 @@
+.rulesShort { display: none }
+.storefront nav { gap: clamp(14px,1.5vw,25px) }
+@media(max-width:1060px) {
+  .storefront nav { gap: clamp(14px,4vw,36px) }
+}
+@media(max-width:575px) {
+  .storefront nav { width: 100%; justify-content: space-around; gap: 5px }
+  .storefront nav:has(#socialMenu:not([hidden])) svg { display: none }
+}
+@media(max-width:410px) {
+  .rulesShort { display: inline }
+  .rulesFull { display: none }
+}
+.reading {
+  max-width: 1030px;
+  min-height: 65vh;
+  margin: clamp(24px,5vw,62px) auto;
+  overflow-wrap: anywhere
+}
+.reading h1 { font-size: clamp(28px,4vw,42px); margin-bottom: 20px }
+.reading h2 { font-size: clamp(21px,3vw,28px); margin-top: 40px }
+.blankStories { display: grid; justify-items: start; gap: 22px; color: var(--soft) }
+.storyList { margin: 20px 0 }
+.storyCard {
+  border-top: 1px solid var(--line);
+  padding: clamp(20px,3vw,32px) 0;
+  gap: clamp(14px,3vw,32px)
+}
+.storyCard img { width: min(25%,200px); aspect-ratio: 1; object-fit: cover; border-radius: 16px }
+.storyCard div { max-width: 680px; min-width: 0 }
+.reading time { font-size: 13px; color: var(--soft) }
+.storyCard h3 { margin: 7px 0; font-size: clamp(20px,2.4vw,27px) }
+.storyCard p { line-height: 1.65; color: var(--soft); margin-bottom: 12px }
+.storyCard span, .storyCard:hover h3, .backLink, .illustration { color: var(--pink); font-weight: 750 }
+.prose { max-width: 720px; margin: auto auto 50px }
+.reading .backLink { width: fit-content; min-height: 44px; margin-bottom: 18px }
+.prose p, .singleWork p { white-space: pre-wrap; line-height: 1.8; margin: 18px 0; font-size: 16px; font-weight: 500 }
+.prose .lead { font-size: 18px; font-weight: 650 }
+.illustration { flex-direction: column; margin: 26px auto; text-align: center }
+.illustration img { width: 100%; max-height: 62vh; object-fit: contain; background: var(--surface); border-radius: 16px }
+.singleWork { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap: 5%; align-items: start }
+.singleWork h1 { margin-top: 18px }
+.singleWork section { padding-top: 8px }
+.workGallery { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: 18px; background: var(--surface) }
+.workGallery img { flex: 0 0 100%; width: 100%; height: min(65vh,540px); object-fit: contain; scroll-snap-align: start }
+@media(max-width:700px) {
+  .singleWork { grid-template-columns: minmax(0,1fr); gap: 18px }
+  .workGallery img { height: min(52vh,105vw) }
+  .storyCard { align-items: start }
+  .storyCard img { margin-top: 5px; width: 24%; border-radius: 10px }
+  .storyCard p { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden }
+  .reading .pages a.secondary { padding-inline: 10px }
+}
+
+.albumColumn { min-width: 0 }
+.workThumbs { display: flex; overflow-x: auto; gap: 8px; padding: 8px 4px }
+.workThumbs button { flex: none }
+.workThumbs img { width: 56px; height: 56px; object-fit: cover; border-radius: 9px }

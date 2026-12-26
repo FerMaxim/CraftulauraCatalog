@@ -1,0 +1,20 @@
+<section id="writing" hidden>
+ <div class="admin"><h2>Статьи</h2><button class="primary" id="newStory">＋ Написать статью</button></div>
+ <p id="storyStatus" role="status"></p>
+ <form id="storyForm" class="panel" hidden>
+  <label>Заголовок<input name="title" maxlength="150" required></label>
+  <label>Краткое описание<textarea name="summary" rows="2" maxlength="300" placeholder="Для списка статей и поисковых систем"></textarea></label>
+  <label>Работа для обложки и ссылки<select name="work"></select></label>
+  <label>Текст статьи<textarea name="body" rows="13" maxlength="60000" required></textarea></label>
+  <p class="note">Разделяйте абзацы пустой строкой. Для подзаголовка начните строку с ## и пробела.</p>
+  <details id="storyPreview"><summary>Предпросмотр</summary><div></div></details>
+  <div class="storyActions">
+   <button class="primary" value="publish">Опубликовать</button>
+   <button class="secondary" value="draft">Сохранить черновик</button>
+   <button id="closeStory" type="button">Закрыть</button>
+   <button class="remove" value="delete" formnovalidate>Удалить</button>
+  </div>
+  <p role="status"></p>
+ </form>
+ <div id="storyRows"></div>
+</section>

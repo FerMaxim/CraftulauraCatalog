@@ -1,10 +1,6 @@
 import json
-import secrets
-from datetime import datetime, timedelta
-from zoneinfo import ZoneInfo
 
 from django.contrib.auth import logout
-from django.db.models import F
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views.decorators.cache import never_cache
@@ -16,14 +12,8 @@ from django.views.decorators.http import (
 )
 
 from .auth import is_owner, sign_in
-from .models import Catalog, DailyTraffic, Photo
+from .models import Catalog, Photo
 from .storage import Conflict, image_path, save_catalog, snapshot
-
-
-@require_safe
-@never_cache
-def gallery(request):
-    return render(request, "index.html", {"catalog": snapshot()})
 
 
 @require_GET
@@ -122,60 +112,4 @@ def health(request):
     return HttpResponse(
         status=204 if Catalog.objects.filter(pk=1).exists() else 503,
         headers={"X-Catalog": "Craftulaura"},
-    )
-
-
-MOSCOW = ZoneInfo("Europe/Moscow")
-
-
-@require_POST
-def record_view(request):
-    now = datetime.now(MOSCOW)
-    day = now.date()
-    prefix = day.isoformat() + "."
-    marker = request.get_signed_cookie("catalog_day", default="")
-    first = not marker.startswith(prefix)
-    _, created = DailyTraffic.objects.get_or_create(
-        day=day, defaults={"views": 1, "visitors": 1}
-    )
-    if not created:
-        DailyTraffic.objects.filter(day=day).update(
-            views=F("views") + 1, visitors=F("visitors") + int(first)
-        )
-    response = HttpResponse(status=204)
-    if first:
-        tomorrow = datetime.combine(
-            day + timedelta(days=1), datetime.min.time(), MOSCOW
-        )
-        response.set_signed_cookie(
-            "catalog_day",
-            prefix + secrets.token_urlsafe(12),
-            max_age=max(1, int((tomorrow - now).total_seconds())),
-            path="/api/view",
-            secure=request.is_secure(),
-            httponly=True,
-            samesite="Strict",
-        )
-    return response
-
-
-@require_GET
-@never_cache
-def traffic(request):
-    if not is_owner(request):
-        return HttpResponse(status=401)
-    today = datetime.now(MOSCOW).date()
-    days = [today - timedelta(days=i) for i in range(30)]
-    rows = DailyTraffic.objects.in_bulk(days)
-    return JsonResponse(
-        {
-            "days": [
-                {
-                    "day": day,
-                    "views": rows[day].views if day in rows else 0,
-                    "visitors": rows[day].visitors if day in rows else 0,
-                }
-                for day in days
-            ]
-        }
     )

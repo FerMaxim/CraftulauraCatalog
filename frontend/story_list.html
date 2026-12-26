@@ -1,0 +1,13 @@
+<div class="storyList">
+{% for item in items %}
+ <a class="storyCard" href="{{ item.get_absolute_url }}">
+  {% if item.cover %}<img src="{{ item.cover }}" loading="lazy" alt="{{ item.work.title }}">{% endif %}
+  <div>
+   <time datetime="{{ item.published_at|date:'c' }}">{{ item.published_at|date:"j E Y" }}</time>
+   <h3>{{ item.title }}</h3>
+   <p>{{ item.excerpt }}</p>
+   <span>Читать статью →</span>
+  </div>
+ </a>
+{% endfor %}
+</div>

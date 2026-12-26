@@ -56,3 +56,32 @@ class DailyTraffic(models.Model):
     day = models.DateField(primary_key=True)
     views = models.PositiveBigIntegerField(default=0)
     visitors = models.PositiveBigIntegerField(default=0)
+
+
+class Article(models.Model):
+    title = models.CharField(max_length=150)
+    summary = models.CharField(max_length=300, blank=True)
+    body = models.TextField(max_length=60000)
+    work = models.ForeignKey(Work, null=True, blank=True, on_delete=models.SET_NULL)
+    published = models.BooleanField(default=False)
+    published_at = models.DateTimeField(null=True)
+    updated = models.DateTimeField(auto_now=True)
+
+    @property
+    def excerpt(self):
+        return self.summary or " ".join(self.body.lstrip("# ").split())[:180]
+
+    def get_absolute_url(self):
+        return f"/articles/{self.pk}/"
+
+
+class DailyMetric(models.Model):
+    day = models.DateField()
+    kind = models.CharField(max_length=16)
+    group = models.CharField(max_length=40)
+    count = models.PositiveBigIntegerField(default=0)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["day", "kind", "group"], name="daily_group")
+        ]

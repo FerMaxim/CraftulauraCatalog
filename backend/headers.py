@@ -10,6 +10,8 @@ def response_headers(get_response):
             "base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
         )
         response["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        if request.path.startswith("/api/") or request.path == "/healthz":
+            response["X-Robots-Tag"] = "noindex"
         if request.path.startswith("/admin"):
             response["Cache-Control"] = "private, no-store"
             response["X-Robots-Tag"] = "noindex, nofollow"

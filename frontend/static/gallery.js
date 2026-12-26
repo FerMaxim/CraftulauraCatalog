@@ -1,37 +1,20 @@
+import {icon, show, contact, track, catalog} from './site.js';
 import {bannerPhoto, paginator} from './catalog.js';
 
 const {
   works,
   photos,
-  telegram,
-  socials,
   formats,
   categories
-} = JSON.parse(document.getElementById('catalog-data').textContent);
+} = catalog;
 const $ = s => document.querySelector(s),
   $$ = s => Array.from(document.querySelectorAll(s));
-const paths = {
-  grid: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
-  tag: 'M3 12V3h9l10 10-9 9L3 12ZM8 7a1 1 0 1 0 0 2 1 1 0 1 0 0-2',
-  book: 'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
-  plane: 'M21 3 2 10.5l7.5 3 3 7.5L21 3ZM9.5 13.5 21 3',
-  external: 'M6 18 18 6 M6 6h12v12',
-  down: 'M6 9l6 6 6-6',
-  search: 'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM15 15l6 6',
-  close: 'M6 6l12 12M6 18L18 6',
-  prev: 'M15 5l-7 7 7 7',
-  next: 'M9 5l7 7-7 7',
-  copy: 'M9 9h12v12H9z M5 15H3V3h12v2',
-  zoom: 'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6',
-};
-const icon = (name, size = 18) =>
-  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
 const escapeHTML = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
   .replaceAll('"', '&quot;');
 const workID = w => w.id;
 const publicPage = ['http:', 'https:'].includes(location.protocol) && !['localhost', '127.0.0.1', '[::1]']
   .includes(location.hostname);
-const workUrl = w => publicPage ? location.origin + location.pathname + '#work-' + w.id : '';
+const workUrl = w => publicPage ? location.origin + '/works/' + w.id + '/' : '';
 const post = w => w.post ? 'https://t.me/' + (w.post.includes('/') ? w.post : 'mx_doll/' + w.post) : '';
 const photo = (id, title = '', lazy = false) =>
   `<img decoding="async" loading="${lazy ? 'lazy' : 'eager'}" data-photo="${id}" src="${photos[id]}" alt="${escapeHTML(title)}">`;
@@ -42,42 +25,9 @@ const dialog = $('dialog'),
 let chosen = 'Все работы',
   detail = null,
   slide = 0;
-const contact = 'https://t.me/' + telegram;
-$$('[data-contact]').forEach(a => a.href = contact);
-$$('[data-icon]').forEach(el => el.outerHTML = icon(el.dataset.icon));
 $$('.snap').forEach((el, i) => {
   el.innerHTML = photo(bannerPhoto({photos, works}, i));
 });
-const networks = {
-  youtube: ['YouTube', '<path fill-rule="evenodd" d="M22.6 7.1a3 3 0 0 0-2.1-2.2C18.6 4.4 12 4.4 12 4.4s-6.6 0-8.5.5a3 3 0 0 0-2.1 2.2C1 9 1 12 1 12s0 3 .4 4.9a3 3 0 0 0 2.1 2.2c1.9.5 8.5.5 8.5.5s6.6 0 8.5-.5a3 3 0 0 0 2.1-2.2C23 15 23 12 23 12s0-3-.4-4.9ZM10 8.5l6 3.5-6 3.5Z"/>'],
-  instagram: ['Instagram', '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.6" r="1.2"/>'],
-  tiktok: ['TikTok', '<path d="M13 2h3.5c.3 3.2 2 5 5 5.3v3.6a9 9 0 0 1-5-1.6v6a6.8 6.8 0 1 1-8-6.7v3.8a3.1 3.1 0 1 0 4.5 2.9Z"/>'],
-  vk: ['ВКонтакте', '<path d="M1 5h4c.4 4.8 2.6 8.3 5.1 8.8V5h3.7v5c2.4-.3 4.6-3.1 5.2-5h3.7c-.6 2.6-2.9 5.4-5 6.6 2.1 1 4.9 3.6 5.8 7.4h-4c-.8-2.4-2.9-4.9-5.7-5.2V19C5.7 19 1.4 13.4 1 5Z"/>']
-};
-for (const [key, [label, shape]] of Object.entries(networks)) {
-  if (!socials[key]) continue;
-  for (const group of $$('.socials')) {
-    const link = document.createElement('a');
-    link.href = socials[key];
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.setAttribute('aria-label', label);
-    link.title = label;
-    link.innerHTML = '<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + shape + '</svg>';
-    group.append(link);
-  }
-}
-const socialLinks = $$('.topActions .socials a');
-$('#socialMenu').hidden = !socialLinks.length;
-$('#socialMenu').onclick = () => {
-  show('<div class="sheet"><h2 id="dialogTitle">Соцсети мастерской</h2><div class="networkList"></div></div>', 'networkDialog');
-  for (const original of socialLinks) {
-    const link = original.cloneNode(true);
-    link.append(original.title);
-    link.insertAdjacentHTML('beforeend', icon('external', 17));
-    $('.networkList').append(link);
-  }
-};
 const specialFormats = ['По меркам', 'Любой формат'];
 format.replaceChildren(new Option('Все форматы', ''),
   ...formats.filter(name => !specialFormats.includes(name)).map(name => new Option(name, name)));
@@ -184,7 +134,7 @@ function card(w, index) {
   const short = w.format.replace('Monster High G1, Monster High G3', 'Monster High G1 / G3').split(', ');
   return `<article>
   <div class="picture">${photo(w.images[0], w.title, index >= 4)}${post(w)?'<a class="postLink" target="_blank" rel="noopener noreferrer" href="'+post(w)+'" aria-label="Открыть пост в Telegram · '+escapeHTML(w.title)+'">'+icon('plane',15)+'Пост</a>':''}${w.images.length>1?`<span class="multi">${icon('copy',14)} ${w.images.length}</span>`:''}</div>
-  <div class="info"><h3><button data-show="${id}">${escapeHTML(w.title)}</button></h3>
+  <div class="info"><h3><a href="/works/${id}/" data-show="${id}">${escapeHTML(w.title)}</a></h3>
   <p>${escapeHTML(short[0])}${short.length>1?' +'+(short.length-1):''}</p></div>
   <a class="order" data-order="${id}" href="${orderLink([w])}" rel="noreferrer" aria-label="Заказать в Telegram · ${escapeHTML(w.title)}">${icon("plane",15)}Заказать</a>
   <div class="tagSet cardTags">${tagsOf(w,2)}</div></article>`;
@@ -199,7 +149,8 @@ function render(resetPage = false) {
   $('#tagCount').textContent = filters.size;
   $('#amount').textContent = list.length;
   $$('[data-cat]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cat === chosen)));
-  grid.innerHTML = paginate(list, resetPage).map(card).join('') ||
+  const unfiltered = chosen === 'Все работы' && !query.value && !format.value && !filters.size;
+  grid.innerHTML = paginate(list, resetPage, unfiltered).map(card).join('') ||
     '<div class="empty"><h3>Таких работ пока нет</h3><p>Попробуйте другой запрос или обсудите свой эскиз с мастером.</p><button class="secondary" data-action="reset">Сбросить фильтры</button></div>';
 }
 
@@ -216,18 +167,8 @@ function reset() {
   refresh();
 }
 
-function show(html, cls) {
-  dialog.className = cls;
-  dialog.innerHTML =
-    `<button data-action="close" class="close" aria-label="Закрыть">${icon('close',21)}</button>` + html;
-  if (!dialog.open) dialog.showModal();
-  dialog.scrollTop = 0;
-  $('.close').focus({
-    preventScroll: true
-  });
-}
-
 function openWork(id) {
+  track('open', id);
   detail = works.find(w => workID(w) === id);
   slide = 0;
   const w = detail;
@@ -291,7 +232,6 @@ const actions = {
       window.prompt('Скопируйте ссылку', link)
     }
   },
-  close: () => dialog.close(),
   reset,
   zoom: () => {
     const large = dialog.classList.toggle('zoom');
@@ -301,7 +241,11 @@ const actions = {
   next: () => changePhoto(slide + 1)
 };
 document.addEventListener('click', e => {
-  const button = e.target.closest('button');
+  const button = e.target.closest('button, [data-show]');
+  if (button?.dataset.show) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+  }
   if (!button) return;
   const d = button.dataset;
   if (d.filter !== undefined) {
@@ -316,7 +260,7 @@ document.addEventListener('click', e => {
   }
   if (d.show) openWork(d.show);
   if (d.slide !== undefined) changePhoto(+d.slide);
-  if (d.action) actions[d.action]();
+  if (d.action && d.action !== 'close') actions[d.action]();
 });
 dialog.addEventListener('keydown', e => {
   if (!dialog.classList.contains('work')) return;
@@ -327,13 +271,8 @@ dialog.addEventListener('keydown', e => {
     actions.zoom()
   }
 });
-dialog.onclick = e => {
-  if (e.target !== dialog) return;
-  const r = dialog.getBoundingClientRect();
-  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog
-.close();
-};
-$('#all').onclick = () => {
+$('#all').onclick = e => {
+  e.preventDefault();
   reset();
   $('#gallery').scrollIntoView()
 };
@@ -344,7 +283,7 @@ $('.brand').onclick = e => {
 };
 query.oninput = refresh;
 format.onchange = refresh;
-refresh();
+render();
 
 function openLinkedWork() {
   const w = works.find(v => location.hash === '#work-' + v.id);
@@ -352,15 +291,3 @@ function openLinkedWork() {
 }
 window.addEventListener('hashchange', openLinkedWork);
 openLinkedWork();
-
-function recordView() {
-  if (document.visibilityState !== 'visible') return;
-  document.removeEventListener('visibilitychange', recordView);
-  fetch('/api/view', {
-    method: 'POST',
-    headers: {'X-CSRFToken': $('[name=csrfmiddlewaretoken]').value},
-    keepalive: true
-  }).catch(() => {});
-}
-document.addEventListener('visibilitychange', recordView);
-recordView();

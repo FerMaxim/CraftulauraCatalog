@@ -7,12 +7,14 @@
 <link rel="icon" href="/static/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/static/gallery.css">
 <link rel="stylesheet" href="/static/editor.css">
+<link rel="stylesheet" href="/static/dashboard.css">
 </head>
 <body>
 <header><div class="top wrap"><div class="bat"><strong>Craftulaura</strong><span>Редактор</span></div>{% include "theme.html" %}<button id="logout" class="primary">Выйти</button></div></header>
 <main class="wrap">
  <div class="tabs" aria-label="Разделы редактора" role="group">
   <button aria-controls="products" aria-pressed="true">Работы</button>
+  <button aria-controls="writing" aria-pressed="false">Статьи</button>
   <button aria-controls="catalogSettings" aria-pressed="false">Категории и форматы</button>
   <button aria-controls="banner" aria-pressed="false">Баннер</button>
   <button aria-controls="contacts" aria-pressed="false">Контакты</button>
@@ -67,18 +69,10 @@
   <p role="status" id="socialStatus"></p>
  </form>
  </section>
- <section id="traffic" hidden>
-  <div class="admin"><h2>Посещаемость</h2><button class="secondary" id="reloadTraffic">Обновить</button></div>
-  <p class="note">Загрузки витрины и уникальные браузеры за каждый день по Москве. Повторный визит с другого устройства или без cookie учитывается отдельно.</p>
-  <div id="totals"></div>
-  <p id="trafficStatus" role="status"></p>
-  <table hidden><caption>Последние 30 дней</caption>
-   <thead><tr><th>Дата</th><th>Браузеры</th><th>Просмотры</th></tr></thead>
-   <tbody></tbody>
-  </table>
- </section>
+ {% include "writing.html" %}
+ {% include "traffic.html" %}
  <section id="copies" hidden>
- <p class="note">Копия содержит работы, фотографии, баннер, соцсети и адрес для заказов. При загрузке она заменит весь каталог.</p>
+ <p class="note">Копия содержит работы, фотографии, баннер, соцсети и адрес для заказов. При загрузке она заменит весь каталог. Статьи и статистика хранятся отдельно.</p>
  <div class="download"><button class="secondary" id="backup">Скачать копию</button><button class="secondary" id="restore">Загрузить копию</button><input type="file" id="backupFile" accept=".json" hidden></div>
  </section>
 </main>

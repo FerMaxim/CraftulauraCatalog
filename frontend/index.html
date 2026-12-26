@@ -1,34 +1,5 @@
-<!doctype html>
-<html lang="ru">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Работы Craftulaura для Monster High, Ever After High, Barbie, BJD и других кукол. 3D-печать крыльев, обуви, аксессуаров и миниатюр на заказ.">
-<title>Craftulaura — каталог работ для кукол</title>
-{% include "theme_head.html" %}
-<link rel="icon" href="/static/mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/static/gallery.css">
-</head>
-<body>
-<header>
- <div class="wrap top storefront">
-  <a class="brand" href="#home" aria-label="Craftulaura, главная">
-   <svg viewBox="0 0 64 48" width="48" aria-hidden="true">
-    <path fill="#ef4388" d="M32 44Q27 33 18 37Q18 25 6 27Q10 16 1 4Q15 4 24 15L26 6L32 12L38 6L40 15Q49 4 63 4Q54 16 58 27Q46 25 46 37Q37 33 32 44"/>
-    <path fill="white" d="M32 32C29 29 22 25 25 20Q28 16 32 20Q36 16 39 20C42 25 35 29 32 32"/>
-   </svg>Craftulaura
-  </a>
-  <nav aria-label="Меню">
-   <button id="all" class="active"><i data-icon="grid"></i>Каталог</button>
-   <a class="rulesLink" href="https://t.me/mx_doll/671" target="_blank" rel="noopener noreferrer"><i data-icon="book"></i>Условия заказа<i data-icon="external"></i></a>
-   <button id="socialMenu" aria-haspopup="dialog" hidden>Соцсети<i data-icon="down"></i></button>
-  </nav>
-  <div class="topActions"><div class="socials"></div><a class="primary" data-contact rel="noreferrer"><i data-icon="plane"></i><span>Написать в </span>Telegram</a>
-   {% include "theme.html" %}
-  </div>
- </div>
-</header>
-<main class="wrap">
+{% extends "base.html" %}
+{% block content %}
  <section id="hero">
   <div class="intro">
    <h1>Аксессуары для кукол</h1>
@@ -52,15 +23,11 @@
   </div>
   <div class="categories" aria-label="Категории"></div>
   <div id="selected" class="tagSet" aria-label="Выбранные теги" hidden></div>
-  <div id="grid"></div>
-  <div class="pages" role="navigation" aria-label="Страницы каталога" hidden></div>
+  <div id="grid">{% for work in page %}
+   <article><div class="picture"><img src="{{ work.cover }}" alt="{{ work.title }}" {% if forloop.counter > 4 %}loading="lazy"{% endif %}></div>
+    <div class="info"><h3><a data-show="{{ work.id }}" href="/works/{{ work.id }}/">{{ work.title }}</a></h3><p>{{ work.format }}</p></div>
+   </article>{% endfor %}</div>
+  <div class="pages" role="navigation" aria-label="Страницы каталога" data-page="{{ page.number }}">{% include "pagination.html" %}</div>
  </section>
- <section class="custom"><div><h2>Есть идея для своего образа?</h2><p>Покажите эскиз или фото и укажите формат куклы. Обсудим детали в Telegram.</p></div><a data-contact rel="noreferrer" class="primary">Обсудить идею<i data-icon="plane"></i></a></section>
-</main>
-<footer class="wrap"><b>Craftulaura</b><div class="socials"></div><a href="https://t.me/mx_doll" target="_blank" rel="noopener noreferrer">Канал мастерской</a><a href="https://t.me/mx_doll/671" target="_blank" rel="noopener noreferrer">Условия заказа</a></footer>
-<dialog aria-labelledby="dialogTitle"></dialog>
-{% csrf_token %}
-{{ catalog|json_script:"catalog-data" }}
-<script type="module" src="/static/gallery.js"></script>
-</body>
-</html>
+ <section class="custom"><div><h2>Есть идея для своего образа?</h2><p>Покажите эскиз или фото и укажите формат куклы. Обсудим детали в Telegram.</p></div><a href="https://t.me/{{ catalog.telegram }}" data-contact rel="noreferrer" class="primary">Обсудить идею<i data-icon="plane"></i></a></section>
+{% endblock %}

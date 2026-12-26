@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="reading">
+ <div class="prose" role="article" aria-labelledby="storyTitle">
+  <a class="backLink" href="/articles/">‹ Все статьи</a>
+  <h1 id="storyTitle">{{ story.title }}</h1>
+  <time datetime="{{ story.published_at|date:'c' }}">{{ story.published_at|date:"j E Y" }} · Craftulaura</time>
+  {% if story.summary %}<p class="lead">{{ story.summary }}</p>{% endif %}
+  {% if image %}<a class="illustration" href="/works/{{ story.work_id }}/"><img src="{{ image }}" alt="{{ story.work.title }}"><span>{{ story.work.title }} →</span></a>{% endif %}
+  {% for kind, text in blocks %}{% if kind == "h2" %}<h2>{{ text }}</h2>{% else %}<p>{{ text }}</p>{% endif %}{% endfor %}
+  <a href="/#gallery" class="backLink">Смотреть каталог →</a>
+ </div>
+ {% if related %}<h2>Другие статьи</h2>{% include "story_list.html" with items=related %}{% endif %}
+</div>
+{% endblock %}

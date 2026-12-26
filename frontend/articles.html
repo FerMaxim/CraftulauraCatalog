@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="reading">
+ <h1>Статьи мастерской</h1>
+ {% if empty %}
+ <div class="blankStories"><p>Здесь пока нет публикаций.</p><a class="primary" href="/#gallery">Смотреть работы</a></div>
+ {% else %}
+ {% include "story_list.html" %}
+ <div class="pages">{% include "pagination.html" %}</div>
+ {% endif %}
+</section>
+{% endblock %}

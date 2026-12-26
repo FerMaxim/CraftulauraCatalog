@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="reading">
+ <a href="/#gallery" class="backLink">‹ Каталог работ</a>
+ <div class="singleWork">
+  <div class="albumColumn"><div class="workGallery" tabindex="0" aria-label="Фотографии работы">
+   {% for src in images %}<img src="{{ src }}" alt="{{ work.title }} · фото {{ forloop.counter }}" {% if not forloop.first %}loading="lazy"{% endif %}>{% endfor %}
+  </div>
+  {% if images|length > 1 %}<div class="workThumbs">
+  {% for src in images %}<button aria-label="Фото {{ forloop.counter }}"><img src="{{ src }}" alt=""></button>{% endfor %}
+  </div>{% endif %}</div>
+  <section>
+   <span class="tag">{{ work.category }}</span>
+   <h1>{{ work.title }}</h1>
+   <p class="workText">{{ work.description }}</p>
+   <p><b>Формат куклы</b><br>{{ work.format }}</p>
+   {% if work.note %}<p>{{ work.note }}</p>{% endif %}
+   {% if post %}<a class="backLink" href="{{ post }}" rel="noreferrer">Пост в Telegram ↗</a>{% endif %}
+   <a class="primary" data-order="{{ work.pk }}" href="https://t.me/{{ catalog.telegram }}?text={{ message }}" rel="noreferrer">Заказать в Telegram</a>
+  </section>
+ </div>
+ {% if related %}<h2>Статьи по теме</h2>{% include "story_list.html" with items=related %}{% endif %}
+</div>
+{% endblock %}

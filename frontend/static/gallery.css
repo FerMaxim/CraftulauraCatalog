@@ -134,7 +134,7 @@ nav {
   margin-right: 6%
 }
 
-nav button {
+nav :is(button,a) {
   height: 100%;
   position: relative;
   font-size: 15px;
@@ -142,14 +142,14 @@ nav button {
   font-weight: 700
 }
 
-nav button.active,
-nav button:hover,
+nav :is(button,a).active,
+nav :is(button,a):hover,
 footer a:hover,
 footer button:hover {
   color: var(--pink)
 }
 
-nav button.active:after {
+nav :is(button,a).active:after {
   content: '';
   position: absolute;
   inset: auto 0 -1px;
@@ -484,7 +484,7 @@ article:hover {
   transition: transform .35s
 }
 
-article:has(h3 button:hover) img {
+article:has(h3 [data-show]:hover) img {
   transform: scale(1.035)
 }
 
@@ -562,13 +562,13 @@ h3 {
   overflow-wrap: anywhere
 }
 
-h3 button {
+h3 [data-show] {
   text-align: left;
   justify-content: start;
   letter-spacing: inherit
 }
 
-h3 button:after {
+h3 [data-show]:after {
   content: '';
   position: absolute;
   inset: 0;
@@ -576,7 +576,7 @@ h3 button:after {
   border-radius: 19px
 }
 
-h3 button:focus-visible:after {
+h3 [data-show]:focus-visible:after {
   outline: 3px solid #9255cb
 }
 
@@ -1063,7 +1063,7 @@ small {
     gap: 16px
   }
 
-  nav button {
+  nav :is(button,a) {
     font-size: 14px
   }
 
@@ -1116,7 +1116,7 @@ small {
     gap: 4px
   }
 
-  nav button {
+  nav :is(button,a) {
     gap: 5px;
     font-size: 13px
   }
@@ -1457,7 +1457,7 @@ small {
 }
 
 @media(max-width:375px) {
-  nav button {
+  nav :is(button,a) {
     font-size: 12px
   }
 
@@ -1658,12 +1658,12 @@ small {
 }
 
 @media(max-width:400px) {
-  nav button {
+  nav :is(button,a) {
     gap: 4px;
     font-size: 12px
   }
 
-  nav button:last-child svg {
+  nav :is(button,a):last-child svg {
     display: block
   }
 
@@ -1681,7 +1681,7 @@ small {
 }
 
 @media(max-width:360px) {
-  nav button:last-child svg {
+  nav :is(button,a):last-child svg {
     display: none
   }
 
@@ -2114,7 +2114,8 @@ small {
   margin: 28px 0;
   color: var(--soft)
 }
-.pages button {
+.pages :is(button,a[data-page]) {
+  justify-content: center;
   min-width: 44px;
   min-height: 44px;
   padding: 0 8px;
@@ -2123,12 +2124,12 @@ small {
   border: 1px solid var(--line);
   font-variant-numeric: tabular-nums
 }
-.pages button:hover:enabled { border-color: var(--pink) }
-.pages [aria-current] { background: var(--fill); color: white; border-color: transparent }
+.pages a[data-page]:hover, .pages button:hover:enabled { border-color: var(--pink) }
+.pages button[aria-current] { background: var(--fill); color: white; border-color: transparent }
 @media (max-width:560px) {
   .pages { gap: clamp(2px, 1vw, 6px) }
-  .pages button { min-width: 0; width: min(12vw, 46px); padding: 0; font-size: 13px }
-  .pages button:not([aria-current]):has(span) { font-size: 23px }
+  .pages :is(button,a[data-page]) { min-width: 0; width: min(12vw, 46px); padding: 0; font-size: 13px }
+  .pages :is(button,a[data-page]):not([aria-current]):has(span) { font-size: 23px }
   .pages span { display: none }
 }
 .pages button:disabled { opacity: .48; cursor: default }
@@ -2163,12 +2164,12 @@ small {
 .storefront nav { margin: 0; justify-self: center }
 .storefront .brand { justify-self: start }
 .topActions { justify-self: end; gap: 14px }
-@media (max-width:1250px) {
+@media (max-width:1320px) {
   .topActions .primary span { display: none }
   .topActions { gap: 6px }
   .storefront nav { gap: 14px }
 }
-@media (max-width:960px) {
+@media (max-width:1060px) {
   .storefront {
     grid-template-columns: 1fr auto;
     height: auto;
