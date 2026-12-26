@@ -601,6 +601,7 @@ for (const tab of tabs) {
   tab.onclick = () => {
     if (tab.getAttribute('aria-pressed') === 'true') return;
     lockContact();
+    if (tab.getAttribute('aria-controls') === 'traffic') loadTraffic();
     for (const other of tabs) {
       other.setAttribute('aria-pressed', String(other === tab));
       document.getElementById(other.getAttribute('aria-controls')).hidden = other !== tab;
@@ -619,7 +620,7 @@ $('#socialForm').onsubmit = async event => {
   for (const input of $$('#socialForm input')) {
     if (!input.value) continue;
     const url = new URL(input.value);
-    const domains = {instagram: ['instagram.com'], tiktok: ['tiktok.com'], vk: ['vk.com', 'vk.ru']};
+    const domains = {youtube: ['youtube.com', 'm.youtube.com'], instagram: ['instagram.com'], tiktok: ['tiktok.com'], vk: ['vk.com', 'vk.ru']};
     if (url.protocol !== 'https:' || url.username || url.password || url.port || url.pathname === '/' ||
         !domains[input.name].includes(url.hostname.replace(/^www\./, ''))) {
       feedback.textContent = 'Укажите ссылку на профиль, например ' + input.placeholder;
@@ -715,3 +716,36 @@ async function updateBanner(index, files) {
     working = false;
   }
 }
+
+async function loadTraffic() {
+  const button = $('#reloadTraffic');
+  if (button.disabled) return;
+  button.disabled = true;
+  const status = $('#trafficStatus');
+  status.textContent = 'Загрузка…';
+  try {
+    const response = await fetch('/admin/traffic');
+    if (!response.ok) throw Error();
+    const {days} = await response.json();
+    const plural = new Intl.PluralRules('ru');
+    const words = {one: 'просмотр', few: 'просмотра', many: 'просмотров'};
+    const summary = (n, label) => {
+      const total = days.slice(0, n).reduce((sum, day) => sum + day.views, 0);
+      return `<div>${label}<strong>${total.toLocaleString('ru')}</strong>${words[plural.select(total)]}</div>`;
+    };
+    $('#totals').innerHTML = [[1, 'Сегодня'], [7, 'За 7 дней'], [30, 'За 30 дней']]
+      .map(([n, label]) => summary(n, label)).join('');
+    const max = Math.max(1, ...days.map(row => row.views));
+    $('#traffic tbody').innerHTML = days.map(({day, visitors, views}) =>
+      `<tr><th scope="row">${day.slice(5).split('-').reverse().join('.')}</th>
+       <td>${visitors}</td><td><progress aria-hidden="true" max="${max}" value="${views}"></progress>${views}</td></tr>`
+    ).join('');
+    $('#traffic table').hidden = false;
+    status.textContent = '';
+  } catch {
+    status.textContent = 'Не удалось получить статистику. Обновите страницу и проверьте вход в редактор.';
+  } finally {
+    button.disabled = false;
+  }
+}
+$('#reloadTraffic').onclick = loadTraffic;

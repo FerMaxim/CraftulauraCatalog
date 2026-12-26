@@ -13,6 +13,9 @@
 }
 
 :root {
+  color-scheme: light dark;
+  --surface: white;
+  --fill: var(--pink);
   --ink: #262330;
   --soft: #716c7c;
   --pink: #df327b;
@@ -111,7 +114,7 @@ button,
 }
 
 header {
-  background: white;
+  background: var(--surface);
   border-bottom: 1px solid var(--line)
 }
 
@@ -151,7 +154,7 @@ nav button.active:after {
   content: '';
   position: absolute;
   inset: auto 0 -1px;
-  background: var(--pink);
+  background: var(--fill);
   height: 3px;
   border-radius: 4px 4px 0 0
 }
@@ -167,7 +170,7 @@ nav button.active:after {
 
 .primary {
   color: white;
-  background: var(--pink);
+  background: var(--fill);
   box-shadow: 0 3px 8px #c1166012
 }
 
@@ -177,7 +180,7 @@ nav button.active:after {
 
 .secondary,
 .channel {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line)
 }
 
@@ -368,7 +371,7 @@ h2 {
 .search,
 .select {
   border: 1px solid #e2dfe8;
-  background: white;
+  background: var(--surface);
   height: 42px;
   border-radius: 12px
 }
@@ -427,7 +430,7 @@ h2 {
   min-height: 40px;
   padding: 0 17px;
   color: #5d576a;
-  background: white;
+  background: var(--surface);
   white-space: nowrap;
   font-weight: 650
 }
@@ -439,7 +442,7 @@ h2 {
 }
 
 .categories button[aria-pressed=true] {
-  background: var(--pink);
+  background: var(--fill);
   border-color: var(--pink);
   color: white
 }
@@ -452,7 +455,7 @@ h2 {
 
 article {
   position: relative;
-  background: white;
+  background: var(--surface);
   border-radius: 19px;
   border: 1px solid var(--line);
   box-shadow: 0 2px 5px #31203805;
@@ -660,6 +663,7 @@ footer b {
 }
 
 dialog {
+  background: var(--surface);
   width: min(590px, 94%);
   max-width: 96%;
   max-height: 92dvh;
@@ -751,7 +755,7 @@ body:has(dialog[open]) {
   height: 48px;
   border-radius: 7px;
   opacity: .8;
-  background: white;
+  background: var(--surface);
   border: 2px solid #fff9
 }
 
@@ -938,7 +942,7 @@ pre {
   position: sticky;
   bottom: 0;
   border-top: 1px solid var(--line);
-  background: white;
+  background: var(--surface);
   padding: 16px 30px 20px;
   display: grid;
   gap: 11px
@@ -1597,7 +1601,7 @@ small {
   .work:not(.zoom) .checkout {
     position: sticky;
     bottom: 0;
-    background: white;
+    background: var(--surface);
     z-index: 3;
     padding: 0 18px max(14px, env(safe-area-inset-bottom));
     border-top: 1px solid var(--line);
@@ -1841,7 +1845,7 @@ small {
 }
 
 #tagCount {
-  background: var(--pink);
+  background: var(--fill);
   color: white;
   border-radius: 20px;
   min-width: 20px;
@@ -2107,11 +2111,27 @@ small {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(8px, 3vw, 22px);
+  gap: 6px;
   margin: 28px 0;
   color: var(--soft)
 }
-.pages button { padding: 0 14px }
+.pages button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-variant-numeric: tabular-nums
+}
+.pages button:hover:enabled { border-color: var(--pink) }
+.pages [aria-current] { background: var(--fill); color: white; border-color: transparent }
+@media (max-width:560px) {
+  .pages { gap: clamp(2px, 1vw, 6px) }
+  .pages button { min-width: 0; width: min(12vw, 46px); padding: 0; font-size: 13px }
+  .pages button:not([aria-current]):has(span) { font-size: 23px }
+  .pages span { display: none }
+}
 .pages button:disabled { opacity: .48; cursor: default }
 .socials { display: flex; align-items: center }
 .socials:empty { display: none }
@@ -2123,14 +2143,69 @@ small {
   border-radius: 50%
 }
 .socials a:hover, .socials a:focus-visible { color: var(--pink); background: var(--pale) }
-.top .socials { order: 1 }
-.topActions { order: 2 }
-.top:has(.socials a) nav { margin-right: 0 }
-@media (min-width:781px) and (max-width:1060px) {
-  .top:has(.socials a) .primary span { display: none }
-  .top:has(.socials a) nav { gap: 10px }
+
+.storefront {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr
 }
-@media (max-width:580px) {
-  .top .socials { order: 4; flex-basis: 100%; justify-content: center; margin: -5px 0 5px }
+.storefront nav { margin: 0; justify-self: center }
+.storefront .brand { justify-self: start }
+.topActions { justify-self: end; gap: 14px }
+@media (max-width:1170px) {
+  .topActions .primary span { display: none }
+  .topActions { gap: 6px }
+  .storefront nav { gap: 14px }
+}
+@media (max-width:960px) {
+  .storefront {
+    grid-template-columns: 1fr auto;
+    height: auto;
+    padding-top: 10px;
+    row-gap: 2px
+  }
+  .storefront nav { grid-column: 1/-1; order: 3; height: 46px; gap: clamp(18px, 7vw, 50px) }
+  .socials a { width: 42px; height: 44px }
+}
+@media (max-width:575px) {
+  .storefront .topActions { display: contents }
+  .storefront .primary { justify-self: end; min-height: 44px }
+  .storefront .socials { grid-column: 1/-1; order: 2; justify-self: center }
   footer .socials { flex-basis: 100% }
+  .storefront .socials a { width: 48px }
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #f7f1fa;
+    --soft: #c9c1d3;
+    --pink: #ff91bf;
+    --fill: #bb2465;
+    --line: #473e51;
+    --pale: #48263c;
+    --bg: #18161e;
+    --surface: #24212c;
+    --gray: var(--soft)
+  }
+  input::placeholder, textarea::placeholder { color: #b6aebe; opacity: 1 }
+  :focus-visible { outline-color: #d6aaff }
+  #hero {
+    background: radial-gradient(ellipse at 42% 0, #582d49, transparent 70%),
+                linear-gradient(110deg, #432334, #30294b)
+  }
+  .channel, .postLink, .postLink:hover, .close, .prev, .next { background: #282430f5; color: var(--ink) }
+  .custom { background: #30283e }
+  .search, .select, .categories button { border-color: var(--line); color: var(--ink) }
+  .intro p, .custom p, .description p, .sheet p, .search svg, .select svg,
+  .tagSet button, #amount, .readRules { color: var(--soft) }
+  .secondary:hover, .channel:hover, .categories button:hover, .order:hover,
+  .tagSet button:hover:not(:disabled), .tagSet button[aria-pressed=true] {
+    background: var(--pale);
+    color: var(--pink)
+  }
+  .categories button[aria-pressed=true] { background: var(--fill); color: white }
+  #amount, .tagSet button, .picture { background: #373040 }
+  .cardTags button { background: transparent; color: #dcafe5 }
+  .order, .share, .description>a, .tag { color: var(--pink) }
+  .primary:hover { background: #cc2a70 }
+  .categories { scrollbar-color: #845570 transparent }
+  dialog::backdrop { background: #0c0812b0 }
 }

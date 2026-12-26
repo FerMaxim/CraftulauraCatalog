@@ -61,7 +61,7 @@
 .entry {
   width: 100%;
   text-align: left;
-  background: white;
+  background: var(--surface);
   padding: 10px 16px;
   gap: 14px;
   border-bottom: 1px solid var(--line);
@@ -102,7 +102,7 @@ select {
   width: 100%;
   border: 1px solid #ddd6e4;
   border-radius: 10px;
-  background: white;
+  background: var(--surface);
   padding: 10px
 }
 
@@ -214,7 +214,7 @@ input[type=checkbox] {
 
 .frame button.removePhoto {
   position: absolute;
-  background: white;
+  background: var(--surface);
   top: 2px;
   right: 5px;
   width: 25px;
@@ -257,7 +257,7 @@ button:disabled {
 }
 
 #contact {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
   margin-top: 24px;
@@ -463,15 +463,11 @@ button:disabled {
 
 #catalogSettings {
   padding: 18px;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
 }
 
-#catalogSettings summary {
-  cursor: pointer;
-  font-weight: 750;
-}
 
 .catalog-lists .tagSet {
   margin-block: 10px;
@@ -524,16 +520,16 @@ button:disabled {
   min-height: 40px;
   padding: 0 14px;
   border-radius: 22px;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line)
 }
 .tabs button:hover { border-color: var(--pink) }
-.tabs button[aria-pressed=true] { color: white; background: var(--pink); border-color: var(--pink) }
+.tabs button[aria-pressed=true] { color: white; background: var(--fill); border-color: var(--fill) }
 #socialForm, #banner {
   margin: 20px 0;
   padding: 20px;
   border: 1px solid var(--line);
-  background: white;
+  background: var(--surface);
   border-radius: 16px
 }
 #socialForm .primary { justify-self: start }
@@ -562,4 +558,45 @@ button:disabled {
   #slots { grid-template-columns: 1fr; max-width: 260px; margin-inline: auto }
   .tabs button { font-size: 13px; padding: 0 10px }
   #contact input { grid-column: 1/-1 }
+}
+
+#traffic { padding-bottom: 36px }
+#traffic .note { margin-block: 12px }
+#totals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(5px, 2vw, 18px);
+  margin: 20px 0
+}
+#totals div {
+  padding: clamp(10px, 2vw, 20px) 4px;
+  border-radius: 14px;
+  text-align: center;
+  font-size: clamp(12px, 2vw, 14px);
+  color: var(--soft);
+  background: var(--surface);
+  border: 1px solid var(--line)
+}
+#totals strong { display: block; font-size: clamp(21px, 4vw, 30px); color: var(--pink); overflow-wrap: anywhere }
+#traffic table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums }
+#traffic caption { text-align: left; font-weight: 750; font-size: 18px; margin-bottom: 10px }
+#traffic th, #traffic td { padding: 10px 4px; text-align: right; border-bottom: 1px solid var(--line) }
+#traffic th:first-child { text-align: left }
+#traffic progress { width: 60%; height: 10px; accent-color: var(--fill); margin-right: 12px }
+@media (max-width:600px) {
+  #traffic progress { width: 12vw; margin-right: 6px }
+  #traffic table { font-size: 13px }
+  .tabs { display: grid; grid-template-columns: repeat(2, 1fr); margin: 14px 0 }
+  .tabs button { min-height: 44px; padding: 4px; line-height: 1.25 }
+  .frame button { min-height: 36px }
+  .frame button.removePhoto { width: 36px }
+}
+@media (prefers-color-scheme: dark) {
+  .entry:hover, .uploader { background: var(--pale) }
+  input:not([type=checkbox]), textarea, select, #contact .secondary { border-color: var(--line) }
+  .formats label:has(:checked), .uploader { color: var(--pink); border-color: var(--pink) }
+  .frame button { background: #373040 }
+  #contactStatus { color: #86dfbb }
+  #tagEditor small { color: var(--soft) }
+  #contactStatus.invalid, .error, .remove { color: #ff98ac }
 }

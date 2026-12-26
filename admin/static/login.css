@@ -69,3 +69,14 @@ p:empty {
   vertical-align: middle;
   margin-right: 8px
 }
+
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark }
+  body { background: #18161e; color: #f7f1fa }
+  form, input { background: #24212c; border-color: #473e51 }
+  input { background: #18161e }
+  button { background: #bb2465 }
+  b { color: #ff91bf }
+  a { color: #c9c1d3 }
+  p { color: #ff98ac }
+}

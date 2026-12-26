@@ -8,12 +8,12 @@ export function bannerPhoto({photos, works}, index) {
 }
 
 export function paginator(container, target, render) {
-  const size = 12;
+  const size = 20;
   let page = 1;
   container.onclick = event => {
     const button = event.target.closest('button');
     if (!button || button.disabled) return;
-    page += Number(button.value);
+    page = Number(button.value);
     render();
     target.scrollIntoView({block: 'start'});
     target.focus({preventScroll: true});
@@ -22,10 +22,16 @@ export function paginator(container, target, render) {
     const count = Math.ceil(items.length / size);
     page = reset ? 1 : Math.max(1, Math.min(page, count));
     container.hidden = count <= 1;
+    const button = (number, label, content) =>
+      `<button value="${number}" aria-label="${label}" ${number === page ? 'aria-current="page"' : ''}
+        ${number < 1 || number > count ? 'disabled' : ''}>${content}</button>`;
+    const links = [];
+    for (let i = Math.max(1, page - 2); i <= Math.min(count, page + 2); i++) {
+      links.push(button(i, 'Страница ' + i + ' из ' + count, i));
+    }
     container.innerHTML = count <= 1 ? '' :
-      `<button class="secondary" value="-1" ${page === 1 ? 'disabled' : ''}>‹ Назад</button>
-       <span aria-live="polite">${page} из ${count}</span>
-       <button class="secondary" value="1" ${page === count ? 'disabled' : ''}>Далее ›</button>`;
+      button(page - 1, 'Предыдущая страница', '‹<span>Назад</span>') + links.join('') +
+      button(page + 1, 'Следующая страница', '<span>Далее</span>›');
     return items.slice((page - 1) * size, page * size);
   };
 }

@@ -4,6 +4,8 @@ from backend.catalog import views
 
 urlpatterns = [
     path("", views.gallery),
+    path("api/view", views.record_view),
+    path("admin/traffic", views.traffic),
     path("api/catalog", views.public_catalog),
     re_path(r"^media/(?P<digest>[a-f0-9]{64})\.jpg$", views.media),
     path("healthz", views.health),

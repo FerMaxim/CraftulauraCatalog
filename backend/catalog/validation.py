@@ -3,6 +3,7 @@ import unicodedata
 
 BANNER_KEYS = ("banner-0", "banner-1", "banner-2")
 SOCIAL_DOMAINS = {
+    "youtube": ("youtube.com", "m.youtube.com"),
     "instagram": ("instagram.com",),
     "tiktok": ("tiktok.com",),
     "vk": ("vk.com", "vk.ru"),

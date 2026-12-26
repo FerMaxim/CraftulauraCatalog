@@ -49,6 +49,7 @@ $$('.snap').forEach((el, i) => {
   el.innerHTML = photo(bannerPhoto({photos, works}, i));
 });
 const networks = {
+  youtube: ['YouTube', '<path fill-rule="evenodd" d="M22.6 7.1a3 3 0 0 0-2.1-2.2C18.6 4.4 12 4.4 12 4.4s-6.6 0-8.5.5a3 3 0 0 0-2.1 2.2C1 9 1 12 1 12s0 3 .4 4.9a3 3 0 0 0 2.1 2.2c1.9.5 8.5.5 8.5.5s6.6 0 8.5-.5a3 3 0 0 0 2.1-2.2C23 15 23 12 23 12s0-3-.4-4.9ZM10 8.5l6 3.5-6 3.5Z"/>'],
   instagram: ['Instagram', '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="6.6" r="1.2"/>'],
   tiktok: ['TikTok', '<path d="M13 2h3.5c.3 3.2 2 5 5 5.3v3.6a9 9 0 0 1-5-1.6v6a6.8 6.8 0 1 1-8-6.7v3.8a3.1 3.1 0 1 0 4.5 2.9Z"/>'],
   vk: ['ВКонтакте', '<path d="M1 5h4c.4 4.8 2.6 8.3 5.1 8.8V5h3.7v5c2.4-.3 4.6-3.1 5.2-5h3.7c-.6 2.6-2.9 5.4-5 6.6 2.1 1 4.9 3.6 5.8 7.4h-4c-.8-2.4-2.9-4.9-5.7-5.2V19C5.7 19 1.4 13.4 1 5Z"/>']
@@ -340,3 +341,15 @@ function openLinkedWork() {
 }
 window.addEventListener('hashchange', openLinkedWork);
 openLinkedWork();
+
+function recordView() {
+  if (document.visibilityState !== 'visible') return;
+  document.removeEventListener('visibilitychange', recordView);
+  fetch('/api/view', {
+    method: 'POST',
+    headers: {'X-CSRFToken': $('[name=csrfmiddlewaretoken]').value},
+    keepalive: true
+  }).catch(() => {});
+}
+document.addEventListener('visibilitychange', recordView);
+recordView();

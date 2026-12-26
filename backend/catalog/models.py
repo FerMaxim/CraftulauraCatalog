@@ -50,3 +50,9 @@ class Photo(models.Model):
 class LoginAttempt(models.Model):
     address = models.GenericIPAddressField(db_index=True)
     created = models.DateTimeField(auto_now_add=True, db_index=True)
+
+
+class DailyTraffic(models.Model):
+    day = models.DateField(primary_key=True)
+    views = models.PositiveBigIntegerField(default=0)
+    visitors = models.PositiveBigIntegerField(default=0)

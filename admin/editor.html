@@ -15,6 +15,7 @@
   <button aria-controls="catalogSettings" aria-pressed="false">Категории и форматы</button>
   <button aria-controls="banner" aria-pressed="false">Баннер</button>
   <button aria-controls="contacts" aria-pressed="false">Контакты</button>
+  <button aria-controls="traffic" aria-pressed="false">Посещаемость</button>
   <button aria-controls="copies" aria-pressed="false">Резервные копии</button>
  </div>
  <section id="products">
@@ -57,12 +58,23 @@
  <form id="socialForm">
   <h3>Социальные сети</h3>
   <p class="note">Значки появятся в шапке и внизу сайта. Оставьте поле пустым, чтобы скрыть значок.</p>
+  <label>YouTube<input type="url" name="youtube" maxlength="512" placeholder="https://www.youtube.com/@username"></label>
   <label>Instagram<input type="url" name="instagram" maxlength="512" placeholder="https://www.instagram.com/username/"></label>
   <label>TikTok<input type="url" name="tiktok" maxlength="512" placeholder="https://www.tiktok.com/@username"></label>
   <label>ВКонтакте<input type="url" name="vk" maxlength="512" placeholder="https://vk.com/username"></label>
   <button class="primary">Сохранить ссылки</button>
   <p role="status" id="socialStatus"></p>
  </form>
+ </section>
+ <section id="traffic" hidden>
+  <div class="admin"><h2>Посещаемость</h2><button class="secondary" id="reloadTraffic">Обновить</button></div>
+  <p class="note">Загрузки витрины и уникальные браузеры за каждый день по Москве. Повторный визит с другого устройства или без cookie учитывается отдельно.</p>
+  <div id="totals"></div>
+  <p id="trafficStatus" role="status"></p>
+  <table hidden><caption>Последние 30 дней</caption>
+   <thead><tr><th>Дата</th><th>Браузеры</th><th>Просмотры</th></tr></thead>
+   <tbody></tbody>
+  </table>
  </section>
  <section id="copies" hidden>
  <p class="note">Копия содержит работы, фотографии, баннер, соцсети и адрес для заказов. При загрузке она заменит весь каталог.</p>

@@ -141,6 +141,29 @@ class CatalogTests(TestCase):
         self.assertNotIn("banner-1", snapshot()["photos"])
         self.assertEqual(snapshot()["socials"], {})
 
+    def test_youtube_channel(self):
+        self.authenticate()
+        data = snapshot()
+        data["socials"] = {"youtube": "https://www.youtube.com/@example"}
+        self.assertEqual(self.save(data).status_code, 200)
+        self.assertEqual(snapshot()["socials"], data["socials"])
+
+    def test_traffic(self):
+        self.assertEqual(self.client.get("/admin/traffic").status_code, 401)
+        self.assertEqual(self.client.post("/api/view").status_code, 403)
+        for _ in range(2):
+            self.assertEqual(
+                self.client.post("/api/view", headers=self.headers()).status_code, 204
+            )
+        Client().post("/api/view")
+        self.authenticate()
+        days = self.client.get("/admin/traffic").json()["days"]
+        self.assertEqual(len(days), 30)
+        self.assertEqual(days[0]["views"], 3)
+        self.assertEqual(days[0]["visitors"], 2)
+        self.assertEqual(days[1]["views"], 0)
+        self.assertNotIn("traffic", snapshot())
+
     def test_invalid_socials(self):
         self.authenticate()
         data = snapshot()
