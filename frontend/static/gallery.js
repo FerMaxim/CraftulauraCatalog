@@ -67,6 +67,17 @@ for (const [key, [label, shape]] of Object.entries(networks)) {
     group.append(link);
   }
 }
+const socialLinks = $$('.topActions .socials a');
+$('#socialMenu').hidden = !socialLinks.length;
+$('#socialMenu').onclick = () => {
+  show('<div class="sheet"><h2 id="dialogTitle">Соцсети мастерской</h2><div class="networkList"></div></div>', 'networkDialog');
+  for (const original of socialLinks) {
+    const link = original.cloneNode(true);
+    link.append(original.title);
+    link.insertAdjacentHTML('beforeend', icon('external', 17));
+    $('.networkList').append(link);
+  }
+};
 const specialFormats = ['По меркам', 'Любой формат'];
 format.replaceChildren(new Option('Все форматы', ''),
   ...formats.filter(name => !specialFormats.includes(name)).map(name => new Option(name, name)));
